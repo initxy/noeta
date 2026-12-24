@@ -8,6 +8,11 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+## [1.2.6] - 2026-12-24
+
+Reading with `sed` no longer stops a task to ask, and a `Read` deny rule sees more of the ways a
+command can name a file.
+
 ### Fixed
 
 - **`sed` that only prints runs without asking.** `sed -n '1,200p' file`, `sed '/^#/d' file` and
