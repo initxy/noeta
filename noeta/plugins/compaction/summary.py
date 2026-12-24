@@ -18,6 +18,7 @@ from typing import Any
 import msgspec
 
 from noeta.core.errors import ContextOverflow, Fatal, ModelError, RateLimited, Transient
+from noeta.core.models import find_spec
 from noeta.core.types import (
     Image,
     Message,
@@ -173,14 +174,23 @@ def _without_images(message: Message) -> Message:
     return msgspec.structs.replace(message, content=content)
 
 
-def fallback_request(request: ModelRequest) -> ModelRequest:
+def _more_output(model: str, cap: int | None) -> int | None:
+    """Twice ``cap``, up to the most the catalog says ``model`` writes."""
+    if cap is None:
+        return None
+    spec = find_spec(model)
+    return cap * 2 if spec is None else max(cap, min(cap * 2, spec.max_output_tokens))
+
+
+def fallback_request(request: ModelRequest, *, ran_out: bool = False) -> ModelRequest:
     """The second summarize call, made when the first (``request``, which
     shares the main request's cache) errs or brings no summary, as Claude
     Code makes it: the same conversation and instruction under a plain
     summarizer system prompt, only the ``Read`` tool (with tool search on,
     ``ToolSearch`` and the MCP tools too, in that order, a name offered
     twice kept once, the first), each image as :data:`IMAGE_PLACEHOLDER`,
-    and no cache marks."""
+    and no cache marks. ``ran_out``: the first reply spent its whole output
+    cap on reasoning, which under the same cap this one would do again."""
     searching = any(t.name == TOOL_SEARCH for t in request.tools)
     listed = [t for t in request.tools if t.name in FALLBACK_TOOLS] + (
         [t for t in request.tools if t.name == TOOL_SEARCH] +
@@ -192,6 +202,8 @@ def fallback_request(request: ModelRequest) -> ModelRequest:
     return msgspec.structs.replace(
         request, system=[SystemPart(text=FALLBACK_SYSTEM)], tools=tools,
         messages=[_without_images(m) for m in request.messages],
+        max_tokens=_more_output(request.model, request.max_tokens) if ran_out
+        else request.max_tokens,
         cache_after=[], cache_blocks=[])
 
 

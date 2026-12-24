@@ -34,6 +34,10 @@ this repository. Their versions are listed on PyPI.
   naming it (`.`), every command failed: the empty files that stand in for missing protected ones
   could not be mounted there. Now commands read it and write nowhere but their temporary directory;
   in a linked worktree the shared git directory is closed with it, so nothing can be committed.
+- **A compaction whose summary was lost to reasoning gets a second try that can work.** A model
+  that spent its whole output cap thinking (a gateway model the catalog does not know gets 16,384
+  tokens) was asked again with the same cap and failed again; now the second call may write twice
+  as much.
 
 ## [1.2.6] - 2026-12-24
 

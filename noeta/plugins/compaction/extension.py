@@ -1011,7 +1011,8 @@ class Compaction(Extension):
                 return outcome
             log.info("task %s: summarize call failed (%s); trying the fallback call",
                      task_id, failure)
-            return await call(summary.fallback_request(req))
+            ran_out = isinstance(outcome, ModelResponse) and outcome.stop_reason == "max_tokens"
+            return await call(summary.fallback_request(req, ran_out=ran_out))
 
         attempt = to_summarize
         dropped = False

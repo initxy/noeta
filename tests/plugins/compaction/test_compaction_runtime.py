@@ -28,6 +28,7 @@ from noeta.core.types import (
     ModelResponse,
     SystemPart,
     Text,
+    Thinking,
     ToolUse,
     Usage,
 )
@@ -250,6 +251,23 @@ async def test_an_empty_reply_takes_the_fallback_call(store: SqliteStore) -> Non
     assert second.messages == first.messages
     assert await compactions(client, tid)
     assert (await events(client, tid))[-1].detail == {"answer": "done"}
+    await assert_rebuilds(store, a, tid)
+
+
+async def test_a_summary_lost_to_reasoning_is_asked_for_with_more_room(
+        store: SqliteStore) -> None:
+    """A model that reasons on its own can spend the whole output cap before
+    it writes a word; the same cap again would lose the fallback too."""
+    a = agent()
+    reasoned = ModelResponse(
+        message=Message(role="assistant", content=[Thinking(text="hm")]),
+        stop_reason="max_tokens", usage=Usage(output=99))
+    model = Model([*(call() for _ in range(12)), answer("done")], summaries=[reasoned])
+    client, tid = await run(store, a, model)
+    first, second = model.summarize_requests[:2]
+    assert first.max_tokens and second.max_tokens == 2 * first.max_tokens
+    (compacted, *_) = await compactions(client, tid)
+    assert FORMATTED in compacted.summary
     await assert_rebuilds(store, a, tid)
 
 
