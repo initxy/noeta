@@ -10,8 +10,8 @@ this repository. Their versions are listed on PyPI.
 
 ## [1.2.6] - 2026-12-24
 
-Reading with `sed` no longer stops a task to ask, and a `Read` deny rule sees more of the ways a
-command can name a file.
+Reading with `sed` no longer stops a task to ask, a `Read` deny rule sees more of the ways a
+command can name a file, and a server on Python 3.11 no longer hangs when it stops.
 
 ### Fixed
 
@@ -23,6 +23,9 @@ command can name a file.
 - **A `Read` deny rule sees a file named before the pattern or script**: `grep secret.txt -e x`,
   `sed secret.txt -e p` and `jq secret.json -f x.jq` took the file for the pattern, so the rule
   did not refuse them. The same goes for `grep -nex secret.txt` and `jq --tab . secret.json`.
+- **On Python 3.11 a server stops when asked to**, also when a client left in the same moment as
+  its task changed: the cancelled watch went on until the task ended, and the server waited for
+  it.
 
 ## [1.2.5] - 2026-11-23
 

@@ -711,7 +711,8 @@ class TaskRun:
                     return False
                 timeout = poll if due is None else min(poll, due - now)
                 with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(self._nudged.wait(), max(timeout, 0.01))
+                    async with asyncio.timeout(max(timeout, 0.01)):
+                        await self._nudged.wait()
         finally:
             self.waiting_kept.clear()
 

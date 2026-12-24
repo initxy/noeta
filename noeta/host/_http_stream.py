@@ -155,7 +155,8 @@ class StreamRoutes:
             try:
                 while True:
                     try:
-                        chunk = await asyncio.wait_for(queue.get(), 15)
+                        async with asyncio.timeout(15):
+                            chunk = await queue.get()
                     except TimeoutError:
                         yield b": keep-alive\n\n"
                         continue
