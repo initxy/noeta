@@ -11,7 +11,8 @@ A command is read-only only when parsing proves it
 (:mod:`noeta.toolkit.shell_syntax`): every subcommand is a program of
 :data:`READ_ONLY` whose every flag is on that program's list (an unknown
 flag makes it not read-only) and whose paths are inside the working
-directories; nothing is redirected to or from a file; nothing expands into
+directories or noeta's own files (:attr:`Scope.own`); nothing is redirected
+to a file, nor from one outside those; nothing expands into
 words the text does not show, but for globs whose expansion can do no harm
 (``ls *.py``, ``rg x -g *.py``: see :class:`read_only_programs.Spec`).
 """
@@ -24,12 +25,17 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 
 from noeta.plugins.permissions.read_only_programs import (
+    DOCKER_SUBS,
     FIND_FLAGS,
+    FIND_NEWER_FILE,
+    FIND_NEWER_TIME,
     FIND_PATH_VALUED,
     FIND_VALUED,
     GIT_GLOBAL,
     GIT_SUBS,
     READ_ONLY,
+    TIMEOUT_DURATION,
+    VERSION_ONLY,
     XARGS_FLAGS,
     XARGS_LONG,
     XARGS_TARGETS,
@@ -44,7 +50,7 @@ from noeta.toolkit.protected_paths import (
     PROTECTED_FILES,
     PROTECTED_NESTED,
 )
-from noeta.toolkit.shell_syntax import Command, Word, harmless_redirect, parse
+from noeta.toolkit.shell_syntax import Command, Redirect, Word, harmless_redirect, parse
 
 __all__ = [
     "FILE_COMMANDS",
@@ -88,6 +94,10 @@ class Scope:
     dirs: tuple[str, ...]
     home: str
     here: str | None = None
+    #: Files and directories of noeta's own a program may be given to read
+    #: though they lie outside ``dirs``. Only by name: the caller checks each
+    #: one it collects (``seen``) before it trusts the answer.
+    own: tuple[str, ...] = ()
     #: Collects every path a read-only check accepted (absolute; a glob as
     #: written, for the caller to expand), when set.
     seen: list[str] | None = field(default=None, compare=False, hash=False, repr=False)
@@ -107,9 +117,14 @@ class Scope:
         return posixpath.normpath(path)
 
     def contains(self, path: str) -> bool:
-        target = self.absolute(path)
-        return any(target == d or target.startswith(d.rstrip("/") + "/") for d in self.dirs)
+        return _within(self.absolute(path), self.dirs)
 
+    def names_own(self, path: str) -> bool:
+        return _within(self.absolute(path), self.own)
+
+
+def _within(path: str, dirs: Iterable[str]) -> bool:
+    return any(path == d or path.startswith(d.rstrip("/") + "/") for d in dirs)
 
 
 # ---------------------------------------------------------------- parts
@@ -133,8 +148,9 @@ class Part:
     redirects: tuple[str, ...] = field(default=())
 
 
-def _path_ok(word: Word, scope: Scope, *, lead_glob: bool = False) -> bool:
-    """``word`` names paths inside the working directories only.
+def _path_ok(word: Word, scope: Scope, *, lead_glob: bool = False, own: bool = False) -> bool:
+    """``word`` names paths inside the working directories only, or
+    (``own``) one of noeta's own files, written out.
     ``lead_glob``: a word may start with a glob (see :attr:`Spec.lead_glob`)."""
     if word.expands or word.brace or (word.lead_glob and not lead_glob):
         return False
@@ -147,7 +163,7 @@ def _path_ok(word: Word, scope: Scope, *, lead_glob: bool = False) -> bool:
         text = re.split(r"[*?\[]", text, maxsplit=1)[0] or "."
         if not text.endswith("/"):
             text = posixpath.dirname(text) or "."
-    return scope.contains(text)
+    return scope.contains(text) or (own and not word.glob and scope.names_own(text))
 
 
 def _text_ok(word: Word, scope: Scope) -> bool:
@@ -163,7 +179,8 @@ def _check_program(spec: Spec, words: Sequence[Word], scope: Scope) -> bool:
         return False
     flags, operands = parsed
     for name, value in flags:
-        if name in spec.path_valued and (value is None or not _path_ok(Word(value), scope)):
+        if name in spec.path_valued and (
+                value is None or not _path_ok(Word(value), scope, own=True)):
             return False
     if spec.max_operands is not None and len(operands) > spec.max_operands:
         return False
@@ -180,7 +197,7 @@ def _check_program(spec: Spec, words: Sequence[Word], scope: Scope) -> bool:
             if not _text_ok(operands[0], scope):
                 return False
             paths = operands[1:]
-    return all(_path_ok(w, scope, lead_glob=spec.lead_glob) for w in paths)
+    return all(_path_ok(w, scope, lead_glob=spec.lead_glob, own=True) for w in paths)
 
 
 
@@ -197,7 +214,9 @@ def _xargs_ok(words: Sequence[Word], scope: Scope) -> bool:
             i += 1
         else:
             return False
-    if i >= len(words) or not words[i].plain or words[i].text not in XARGS_TARGETS:
+    if i >= len(words):
+        return True  # it runs ``echo``
+    if not words[i].plain or words[i].text not in XARGS_TARGETS:
         return False
     return _check_program(READ_ONLY[words[i].text], words[i + 1:], scope)
 
@@ -208,7 +227,7 @@ def _find_ok(words: Sequence[Word], scope: Scope) -> bool:
     while i < len(words) and words[i].text in ("-H", "-P") and words[i].plain:
         i += 1
     while i < len(words) and not (words[i].text.startswith("-") or words[i].text in "()!,"):
-        if not _path_ok(words[i], scope):
+        if not _path_ok(words[i], scope, own=True):
             return False
         i += 1
     while i < len(words):
@@ -218,11 +237,13 @@ def _find_ok(words: Sequence[Word], scope: Scope) -> bool:
             return False
         if word.text in FIND_FLAGS:
             i += 1
-        elif word.text in FIND_VALUED and i + 1 < len(words):
+        elif i + 1 < len(words) and (word.text in FIND_VALUED
+                                     or FIND_NEWER_TIME.fullmatch(word.text)):
             if not _text_ok(words[i + 1], scope):
                 return False
             i += 2
-        elif word.text in FIND_PATH_VALUED and i + 1 < len(words):
+        elif i + 1 < len(words) and (word.text in FIND_PATH_VALUED
+                                     or FIND_NEWER_FILE.fullmatch(word.text)):
             if not _path_ok(words[i + 1], scope):
                 return False
             i += 2
@@ -259,21 +280,57 @@ def _git_ok(words: Sequence[Word], scope: Scope) -> bool:
     for name, value in flags:
         if name in spec.path_valued and (value is None or not _path_ok(Word(value), scope)):
             return False
-    if not all(_text_ok(w, scope) for w in operands):
+    if sub == "diff":
+        files = any(name == "--no-index" for name, _v in flags)
+        if not all(_diff_operand_ok(w, scope, files=files) for w in operands):
+            return False
+    elif not all(_text_ok(w, scope) for w in operands):
         return False
     return git_operands_ok(sub, flags, operands)
+
+
+def _diff_operand_ok(word: Word, scope: Scope, *, files: bool) -> bool:
+    """A revision or a path, held to the working directories as a path is:
+    with ``--no-index`` (``files``), and by itself when one lies outside the
+    repository, ``git diff`` compares any two files."""
+    if word.plain and word.text == "/dev/null":
+        return True
+    if word.plain and not files and re.search(r"[*?\[]", word.text):
+        return scope.contains(word.text)  # a pathspec git expands
+    return _path_ok(word, scope, own=True)
+
+
+def _docker_ok(words: Sequence[Word], scope: Scope) -> bool:
+    spec = DOCKER_SUBS.get(words[0].text) if words and words[0].plain else None
+    return spec is not None and _check_program(spec, words[1:], scope)
 
 
 _ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
+def _input_ok(r: Redirect, scope: Scope) -> bool:
+    """``< file``, the file one a program could be given to read. Below
+    ``/dev`` bash opens a connection for some names (``/dev/tcp/...``)."""
+    if r.op != "<" or r.fd or not r.target.plain:
+        return False
+    path = scope.absolute(r.target.text)
+    if path.startswith("/dev/"):
+        return path == "/dev/null"
+    return _path_ok(r.target, scope, own=True)
+
+
 def _read_only_command(cmd: Command, scope: Scope) -> bool:
-    for r in cmd.redirects:
-        if not harmless_redirect(r):
-            return False
     words = cmd.words
+    if not all(harmless_redirect(r) or (words and _input_ok(r, scope)) for r in cmd.redirects):
+        return False
     if not words:
         return True
+    if words[0].text == "cd" and words[0].plain:
+        return len(words) <= 2 and all(_path_ok(w, scope) for w in words[1:])
+    return _read_only_words(words, scope)
+
+
+def _read_only_words(words: Sequence[Word], scope: Scope) -> bool:
     head = words[0]
     if head.text == "[" and not (head.expands or head.brace or head.tilde):
         head = Word("[")  # the ``test`` builtin, not a glob
@@ -282,12 +339,17 @@ def _read_only_command(cmd: Command, scope: Scope) -> bool:
     rest = words[1:]
     if head.text == "git":
         return _git_ok(rest, scope)
+    if head.text == "docker":
+        return _docker_ok(rest, scope)
     if head.text == "xargs":
         return _xargs_ok(rest, scope)
+    if head.text == "timeout":
+        return len(rest) > 1 and rest[0].plain and bool(
+            TIMEOUT_DURATION.fullmatch(rest[0].text)) and _read_only_words(rest[1:], scope)
     if head.text == "find":
         return _find_ok(rest, scope)
-    if head.text == "cd":
-        return len(rest) <= 1 and all(_path_ok(w, scope) for w in rest)
+    if head.text in VERSION_ONLY:
+        return len(rest) == 1 and rest[0].plain and rest[0].text in VERSION_ONLY[head.text]
     spec = READ_ONLY.get(head.text)
     if spec is None:
         return False

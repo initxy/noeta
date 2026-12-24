@@ -114,8 +114,8 @@ Inside the permissions plugin (`noeta/plugins/permissions/rule_check.py`), Claud
   directory, a saved tool output) is allowed; an edit inside them asks in `default`; an edit
   outside them asks in every mode but `bypassPermissions`; a write to a protected path asks even
   in `acceptEdits` and `bypassPermissions` (in `auto` the classifier judges it). A shell command whose every part is read-only (`ls`, `git log`, `grep`, …) and
-  reads only inside the working directories is allowed; any other asks unless an allow rule
-  covers every part. `WebFetch` asks per host. Tools that only read or talk to you
+  reads only what a read may (of the saved outputs, one named by its path) is allowed; any
+  other asks unless an allow rule covers every part. `WebFetch` asks per host. Tools that only read or talk to you
   (`AskUserQuestion`, `Skill`, `ToolSearch`, the todo tools …) are allowed, and so are the cron
   tools and `EnterWorktree` / `ExitWorktree` ([tools](../reference/tools.md#at-a-glance)).
 - Then the mode: `dontAsk` turns the ask into a deny, `bypassPermissions` into an allow (not a

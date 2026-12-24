@@ -8,6 +8,29 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+### Fixed
+
+- **More commands that only read run without asking**, in plan mode and the others, where Claude
+  Code runs them (measured against 2.1.354):
+  - `git rev-list`, `git for-each-ref`, `git worktree list`, `git branch` / `git tag` with
+    `--merged main`, `--contains`, `--points-at` and the like, `git shortlog -sn`,
+    `git remote show -n` and `git diff --no-index` inside the working directories;
+  - `docker ps`, `images`, `logs` and `inspect`, `fd`, `lsof`, `ss`, `netstat`, `man`, `tail -f`,
+    `paste`, `tac`, `rev`, `fold`, `fmt`, `expand`, `base64`, `expr`, `numfmt` and a few more,
+    `find -newermt`, `xargs echo`, and `python --version` / `node --version`;
+  - a command that reads from a file (`wc -l < a.txt`), and `timeout 30 <command>` when the
+    command only reads.
+
+  An unknown flag still asks, as does one that writes, runs a program or reads outside.
+- **The shell reads noeta's own files without asking**, as `Read` does: the plan file, the memory
+  directory and a saved tool output or background task's output named by its path. A command that
+  names `.noeta` asks only when it does more than read.
+- **`git` commands that write a file with `--output` no longer pass as reading.** After a flag
+  that takes no separate value (`git diff -U --output=f`, `git shortlog -n --output=f`) the flag
+  was taken for that value and the command ran without asking, in plan mode too.
+- **`git diff` of a file outside the working directories asks**: `git diff /dev/null /etc/passwd`
+  printed the file.
+
 ## [1.2.6] - 2026-12-24
 
 Reading with `sed` no longer stops a task to ask, a `Read` deny rule sees more of the ways a

@@ -8,6 +8,8 @@ import fnmatch
 import os
 import posixpath
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from functools import partial
 from typing import Any
 
 from noeta.core.extension import TaskView
@@ -200,7 +202,8 @@ class RuleCheck:
         if name in r.EDIT_TOOLS:
             return await self._edit(view, name, args, mode, scope, ctx, allow_rules, allowed)
         if name in r.SHELL_TOOLS:
-            return await shell_decision(view, args, mode, scope, ctx, allow_rules)
+            return await shell_decision(view, args, mode, replace(scope, own=own_paths(view)),
+                                        ctx, allow_rules, partial(own_file, view))
         if name == p.WEBFETCH_TOOL:
             if allowed:
                 return Decision("allow")
@@ -371,6 +374,43 @@ async def spilled_file(view: TaskView, path: str, real: str) -> bool:
         return False
     root = posixpath.normpath(root)
     return _under(path, root) and _under(real, await real_path(view, root))
+
+
+def own_paths(view: TaskView) -> tuple[str, ...]:
+    """Where noeta keeps what the model is told to read: the plan file, the
+    memory directory and the saved tool outputs."""
+    plan = (state_of(view).plan or {}).get("path")
+    found = (plan, memory_dir(view.state.ext), view.spill_dir)
+    return tuple(posixpath.normpath(x) for x in found if x)
+
+
+async def own_file(view: TaskView, path: str) -> bool:
+    """Whether a shell command may read ``path`` (absolute) as noeta's own,
+    as the file tools may: the task's plan file, the memory directory and
+    what is in it, or one saved tool output. A directory of saved outputs is
+    not one: listing it would show other tasks' files."""
+    if not any(path == x or _under(path, x) for x in own_paths(view)):
+        return False
+    real = await real_path(view, path)
+    if path == (state_of(view).plan or {}).get("path"):
+        return real == posixpath.join(await real_path(view, posixpath.dirname(path)),
+                                      posixpath.basename(path))
+    if path == posixpath.normpath(memory_dir(view.state.ext) or "/"):
+        # The directory is judged as a file in it is.
+        return await memory_file(view, f"{path}/_", f"{real}/_", write=False)
+    if await memory_file(view, path, real, write=False):
+        return True
+    return await spilled_file(view, path, real) and await _is_file(view, real)
+
+
+async def _is_file(view: TaskView, path: str) -> bool:
+    if view.env is None:
+        return os.path.isfile(path)
+    try:
+        found = await view.env.stat(path)
+    except OSError:
+        return False
+    return found is not None and not found.is_dir
 
 
 def _fnmatch_path(path: str, pattern: str) -> bool:
