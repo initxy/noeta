@@ -832,6 +832,7 @@ _SHELL_READS = [
     "cat secret.txt", "head -n 5 secret.txt", "tail -f secret.txt", "grep -n key secret.txt",
     "grep -r -e key secret.txt", "rg key secret.txt", "cp secret.txt out.txt", "mv secret.txt x",
     "wc -l < secret.txt", "awk '{{print $1}}' secret.txt", "sed -n 1p secret.txt",
+    "sed secret.txt -e p", "sed secret.txt -ne p", "grep secret.txt -e .",
     "sed -i s/a/b/ secret.txt", "jq . secret.txt", "git diff secret.txt",
     "git grep key -- secret.txt", "diff other.txt secret.txt", "base64 secret.txt",
     "sort -u secret.txt", "cd sub && cat ../secret.txt", "timeout 5 cat secret.txt",

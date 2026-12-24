@@ -36,6 +36,9 @@ class Spec:
     lead_glob: bool = False
     glob_valued: frozenset[str] = frozenset()
     max_operands: int | None = None
+    #: A flag after an operand is refused: some builds take it for a file, and
+    #: then another operand has another meaning.
+    flags_first: bool = False
     #: A last look at the parsed flags and operands.
     check: Callable[[list[tuple[str, str | None]], list[Word]], bool] | None = None
 
@@ -96,12 +99,51 @@ def _date_ok(_flags: list[tuple[str, str | None]], operands: list[Word]) -> bool
     return all(w.text.startswith("+") for w in operands)
 
 
+def _sed_part(end: str, *, brackets: bool) -> str:
+    """Text up to an unescaped ``end``. With ``brackets``, only a bracket
+    expression every ``sed`` ends at the same ``]`` passes: not one holding
+    ``end`` or ``[``, starting with ``]`` or with a backslash before its end.
+    A character is matched in one way only, so a long script costs no more
+    than its length. No possessive quantifiers: early Python 3.11 releases
+    match them wrongly."""
+    if not brackets:
+        return rf"(?:[^{end}\\\n]|\\.)*"
+    inside = rf"\[:[a-z]+:\]|[^\]\[{end}\\\n]|\\[^\]\[{end}\n]"
+    return rf"(?:[^{end}\\\n\[]|\\.|\[(?!\^?\])(?:{inside})+\])*"
+
+
+_SED_ADDRESS = rf"(?:\d+|\$|/{_sed_part('/', brackets=True)}/[IM]*)"
+_SED_SUBSTITUTE = "|".join(
+    rf"s[{d}]{_sed_part(d, brackets=True)}[{d}]{_sed_part(d, brackets=False)}[{d}][gpiImM\d]*"
+    for d in "/|#,@:%")
+#: A ``sed`` script made of commands that only pick, drop, number or rewrite
+#: the lines it prints: no ``w``, ``r``, ``e`` (nor those flags of ``s``).
+_SED_SCRIPT = re.compile(
+    r"(?:[\s;}]*"
+    rf"(?:{_SED_ADDRESS}(?:~\d+)?(?:\s*,\s*(?:{_SED_ADDRESS}|[+~]\d+))?\s*)?(?:!\s*)?"
+    rf"(?:\{{|(?:[pdDPnNgGhHxlq=]|{_SED_SUBSTITUTE})[ \t]*(?=[;}}\n]|\Z)))+[\s;}}]*")
+
+#: In a legacy double-byte locale (GBK, Shift JIS) ``sed`` can take the second
+#: of these for a half of the character before it.
+_SED_SWALLOWED = re.compile(r"[^\x00-\x7f][\\\[\]|@]")
+
+
+def _sed_ok(flags: list[tuple[str, str | None]], operands: list[Word]) -> bool:
+    scripts = [value or "" for name, value in flags if name in ("-e", "--expression")]
+    if not scripts:
+        if not operands or not operands[0].plain:
+            return False
+        scripts = [operands[0].text]
+    return all(_SED_SCRIPT.fullmatch(script) and not _SED_SWALLOWED.search(script)
+               for script in scripts)
+
+
 #: Programs that only read (or print), with the flags each accepts. A
 #: program missing here, or a flag missing from its list, is not read-only.
 #: Left out on purpose: ``env``, ``command``, ``nice``, ``xargs`` (they run
 #: another program; ``xargs`` is judged with its program below), ``less`` /
 #: ``more`` (run commands), ``yq`` (``-i``), ``printenv`` (prints secrets),
-#: ``awk`` / ``sed`` (run programs, write files), and the flags that make a
+#: ``awk`` (runs programs, writes files), and the flags that make a
 #: recursion follow every link it meets (``grep -R``, ``rg -L``, ``find -L``,
 #: ``du -L``, ``tree -l``, ``ls -LR``): only the paths written on the command
 #: line are checked for where they lead.
@@ -146,6 +188,10 @@ READ_ONLY: dict[str, Spec] = {
                   valued="-L -I -P --filelimit"),
     "grep": _GREP, "egrep": _GREP, "fgrep": _GREP,
     "rg": _RG,
+    # Not ``-i`` (writes) nor ``-f`` (a script the text does not show).
+    "sed": _spec("-n -E -r -s -u -z --quiet --silent --regexp-extended --separate --unbuffered "
+                 "--null-data --posix --sandbox", valued="-e --expression", operands="pattern",
+                 pattern_flags=_set("-e --expression"), flags_first=True, check=_sed_ok),
     "sort": _spec("-b -d -f -g -i -M -h -n -R -r -V -c -C -m -s -u -z --ignore-leading-blanks "
                   "--dictionary-order --ignore-case --general-numeric-sort --human-numeric-sort "
                   "--month-sort --numeric-sort --random-sort --reverse --version-sort --check "
@@ -370,6 +416,8 @@ def parse_flags(spec: Spec, words: Sequence[Word]
             operands.append(word)
             i += 1
             continue
+        if spec.flags_first and operands:
+            return None
         if not word.plain:
             # ``--include=*.py``: whatever it expands to keeps its flag.
             name, eq, value = a.partition("=")
