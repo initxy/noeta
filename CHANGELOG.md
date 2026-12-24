@@ -8,6 +8,13 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A sandbox may close the working directory to writes.** With `sandbox.filesystem.denyWrite`
+  naming it (`.`), every command failed: the empty files that stand in for missing protected ones
+  could not be mounted there. Now commands read it and write nowhere but their temporary directory;
+  in a linked worktree the shared git directory is closed with it, so nothing can be committed.
+
 ## [1.2.6] - 2026-12-24
 
 Reading with `sed` no longer stops a task to ask, a `Read` deny rule sees more of the ways a
