@@ -112,6 +112,26 @@ def _positional(args: Args) -> list[Word]:
     return out
 
 
+def _given(text: str, flags: frozenset[str],
+           valued: frozenset[str]) -> tuple[str, str | None] | None:
+    """The one of ``flags`` a word gives, and the value in the same word:
+    also shortened (``--regex=x``) or among other one-letter flags (``-nex``)."""
+    if text.startswith("--"):
+        name, eq, value = text.partition("=")
+        found = min((f for f in flags if len(name) > 2 and f.startswith(name)), default=None)
+        return (found, value if eq else None) if found else None
+    if text.startswith("-"):
+        for at, letter in enumerate(text[1:], 2):
+            if f"-{letter}" in flags:
+                return f"-{letter}", text[at:] or None
+            if f"-{letter}" in valued:
+                return None  # the rest is its value
+    return None
+
+
+_PATTERN_FLAGS = frozenset({"-e", "--regexp", "-f", "--file"})
+
+
 def _pattern_first(valued: frozenset[str], files: frozenset[str] = frozenset(),
                    default: tuple[str, ...] = ()) -> Callable[[Args], list[Word]]:
     """A search's paths: its first operand is the pattern unless ``-e`` /
@@ -126,39 +146,25 @@ def _pattern_first(valued: frozenset[str], files: frozenset[str] = frozenset(),
                 ended = True
             elif not ended and not seen_operand and a != "-" and a.startswith("-"):
                 name, eq, value = a.partition("=")
-                if name in ("-e", "--regexp", "-f", "--file"):
+                if given := _given(a, _PATTERN_FLAGS, valued):
                     have_pattern = True
-                    if name in ("-f", "--file"):
-                        if eq:
-                            out.append(Word(value))
-                        elif i + 1 < len(args):
-                            out.append(args[i + 1])
-                elif re.match(r"^-[a-zA-Z]*f$", name) and not eq and i + 1 < len(args):
-                    have_pattern = True
-                    out.append(args[i + 1])
-                    i += 2
-                    continue
+                    flag, attached = given
+                    if attached is None:
+                        i += 1
+                    if flag in ("-f", "--file"):
+                        out += [Word(attached)] if attached is not None else args[i:i + 1]
                 elif name in files:
                     if eq:
                         out.append(Word(value))
                     elif i + 1 < len(args):
                         out.append(args[i + 1])
                         i += 1
-                    i += 1
-                    continue
-                elif not eq and a.startswith("-f") and len(a) > 2:
-                    have_pattern = True
-                    out.append(Word(a[2:]))
-                    i += 1
-                    continue
-                elif not eq and a.startswith("-e") and len(a) > 2:
-                    have_pattern = True
-                    i += 1
-                    continue
-                if name in valued and not eq:
+                elif name in valued and not eq:
                     i += 1
             elif not have_pattern:
                 have_pattern = seen_operand = True
+                if any(_given(w.text, _PATTERN_FLAGS, valued) for w in args[i + 1:]):
+                    out.append(args[i])
             else:
                 seen_operand = True
                 out.append(args[i])
@@ -199,24 +205,25 @@ def _program_first(valued: frozenset[str], program_flags: frozenset[str],
             if not ended and not seen_operand and a == "--":
                 ended = True
             elif not ended and not seen_operand and a != "-" and a.startswith("-"):
-                name, eq, value = a.partition("=")
-                if name in program_flags:
+                name, eq, _value = a.partition("=")
+                if given := _given(a, program_flags | file_flags, valued):
                     have_program = True
-                if name in file_flags:
-                    have_program = True
-                    if eq:
-                        out.append(Word(value))
-                    elif i + 1 < len(args):
-                        out.append(args[i + 1])
+                    flag, attached = given
+                    if attached is None:
                         i += 1
+                    if flag in file_flags:
+                        out += [Word(attached)] if attached is not None else args[i:i + 1]
                 elif name in ("--slurpfile", "--rawfile"):
-                    if i + 2 < len(args):
-                        out.append(args[i + 2])
+                    out += args[i + 2:i + 3]
+                    i += 2
+                elif name in ("--arg", "--argjson"):
                     i += 2
                 elif name in valued and not eq:
                     i += 1
             elif not have_program:
                 have_program = seen_operand = True
+                if any(_given(w.text, program_flags | file_flags, valued) for w in args[i + 1:]):
+                    out.append(args[i])
             else:
                 seen_operand = True
                 out.append(args[i])
@@ -227,40 +234,35 @@ def _program_first(valued: frozenset[str], program_flags: frozenset[str],
 
 _awk = _program_first(frozenset({"-F", "--field-separator", "-v", "--assign", "-e", "--source"}),
                       frozenset({"-e", "--source"}), frozenset({"-f", "--file", "-E", "--exec"}))
-_jq = _program_first(frozenset({"-e", "--expression", "--arg", "--argjson", "--args",
-                                "--jsonargs", "-L", "--library-path", "--indent", "--tab"}),
-                     frozenset({"-e", "--expression"}), frozenset({"-f", "--from-file"}))
+_jq = _program_first(frozenset({"-L", "--library-path", "--indent"}),
+                     frozenset(), frozenset({"-f", "--from-file"}))
 
 
 def _sed(args: Args) -> list[Word]:
-    """The files ``sed`` reads (and with ``-i`` writes): operands after the
-    script, and a script file."""
+    """The files ``sed`` reads (and with ``-i`` writes): the operands after the
+    script, and a script file. With a flag that gives the script every operand
+    is a file, also one before it; what follows a flag after an operand counts
+    too, since some builds take no flags there."""
     out: list[Word] = []
-    have_script = ended = seen_operand = False
+    operands: list[Word] = []
+    by_flag = ended = False
     i = 0
     while i < len(args):
         a = args[i].text
-        if not ended and not seen_operand and a == "--":
+        if not ended and a == "--":
             ended = True
-        elif not ended and not seen_operand and a != "-" and a.startswith("-"):
-            if a in ("-f", "--file"):
-                if i + 1 < len(args):
-                    out.append(args[i + 1])
+        elif not ended and a != "-" and a.startswith("-"):
+            if a in ("-f", "--file", "-e", "--expression"):
+                by_flag = True
                 i += 1
-                have_script = True
-            elif a in ("-e", "--expression"):
-                i += 1
-                have_script = True
+                if i < len(args) and (operands or a in ("-f", "--file")):
+                    out.append(args[i])
             elif "e" in a or "f" in a:
-                have_script = True
+                by_flag = True
         else:
-            seen_operand = True
-            if not have_script:
-                have_script = True
-            else:
-                out.append(args[i])
+            operands.append(args[i])
         i += 1
-    return out
+    return out + (operands if by_flag else operands[1:])
 
 
 def _sed_in_place(args: Args) -> bool:

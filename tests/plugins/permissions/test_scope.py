@@ -40,6 +40,14 @@ S = Scope(dirs=("/proj", "/lib"), home="/home/u")
     # Recursion that does not follow links, and following that does not recurse.
     "grep -r k .", "ls -L src", "ls -R src", "find -H . -name x", "du -H -s src", "tree -a",
     "file a.txt",
+    # ``sed`` that prints lines, or rewrites what it prints.
+    "sed -n '1,200p' src/app.py", "sed -n p a", "sed -n '10,+5p;40q' a.txt",
+    "cd src && sed -n '1,80p' a.py && echo --- && sed -n '80,$p' a.py", "sed '/^#/d' a.txt",
+    "sed -n '/def main/,/^$/p' a.py", "sed -n -e 5p -e '7,9p' a.txt", "sed -ne '1~2p' a.txt",
+    "sed -n '/[a-z]*x/{=;p}' a.txt", "find . | sed s/a/b/", "sed -E 's/(a|b)+/[\\1]/g' a.txt",
+    "sed 's|/proj/||;s#x#y#2p' a.txt", "sed -n '$!p' a.txt", "sed -n '/a\\/b/p' a.txt",
+    "sed 's/^[[:space:]]*//;s/[ \\t]*$//' a.txt", "sed -n '/^[^#]/p' a.txt",
+    "sed -n '/中文/p' a.txt",
 ])
 def test_read_only_inside(command: str) -> None:
     assert read_only(command, S)
@@ -72,7 +80,7 @@ ADVERSARIAL = [
     "rg --pre=sh x", "xargs rm", "find . | xargs sh -c id", "xargs -I{} sh -c {}",
     "env ls", "command ls", "nice ls", "less a", "yq -i . a", "printenv", "date -s 2020",
     "hostname evil", "jq -n env", "jq -f x.jq a", "file -C -m x", "awk '{print}' a",
-    "sed -n p a", "python3 -c 'print(1)'", "FOO=1 ls", "GIT_EXTERNAL_DIFF=sh git diff",
+    "python3 -c 'print(1)'", "FOO=1 ls", "GIT_EXTERNAL_DIFF=sh git diff",
     "./cat a", "/bin/cat a", "for i in 1 2; do echo $i; done",
     # Writes git can do.
     "git push", "git tag v1", "git branch new", "git branch -D x", "git reflog expire --all",
@@ -86,7 +94,25 @@ ADVERSARIAL = [
     # Reads outside, including through a changed directory.
     "ls /etc", "cat ~/.ssh/id_rsa", "cat ../other/x", "cd .. && cat x", "cd /etc; cat passwd",
     "cd sub | cat ../../etc/passwd", "cd nonexistent; cat ../x", "cd -; cat x",
-    "pushd /etc && cat passwd", "find . | sed s/a/b/",
+    "pushd /etc && cat passwd",
+    # ``sed`` that writes, runs, reads another file or a script not shown.
+    "sed -i s/a/b/ a", "sed -n -i.bak p a", "sed -ni p a", "sed --in-place p a", "sed p a -i",
+    "sed -f x.sed a", "sed --file=x.sed a", "sed -n 'w out' a", "sed -n '1w out' a",
+    "sed -n '/x/w out' a", "sed 's/a/b/w out' a", "sed 's/a/b/gw out' a", "sed 's/a/id/e' a",
+    "sed 's/a/id/ge' a", "sed 1e a", "sed '1e id' a", "sed -n 'p;e id' a", "sed -n 'p\ne id' a",
+    "sed '/x/{p;e id\n}' a", "sed 'r /etc/passwd' a", "sed '1R x' a", "sed 'W x' a",
+    "sed -n -e p -e 'e id' a", "sed -n '/[/]e id;/p' a", "sed 's/[/]/x/e' a", "sed 's/[/]e/x/' a",
+    "sed 's/a/b\\' -e 'e id' a", "sed -n p /etc/passwd", "sed -n p ../x", "sed -n $X a",
+    "sed -n p*d a", "sed -n p *", "sed", "sed -n", "sed '#n' a", "sed 'y/a/b/w x' a",
+    # A ``]`` that does not end the bracket expression it stands in.
+    "sed '/[]/s,]/e id;#,y,' a", "sed '/[^]/s,]/w ../out,y,' a", "sed '/[]/s,]/r ../x,y,' a",
+    "sed 's/[[:alpha:]/a/;s,]/x/w out,y,' a", "sed '/[[.].]/s,]/e id;#,y,' a",
+    "sed '/[a\\]/s,]/e id;#,y,' a",
+    "sed '/[./s,]/e id;#,y,' a", "sed '/[=/s,]/w ../out,y,' a",
+    # A character whose last byte takes the ``\\`` with it in a GBK locale.
+    "sed '/中\\/e id;#/p' a",
+    # A flag after an operand: BSD's takes ``w out`` for the script here.
+    "sed 'w out' -e p a", "sed a -e p", "sed p a -n",
 ]
 
 

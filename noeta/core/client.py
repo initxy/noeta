@@ -232,8 +232,11 @@ class Client:
                 row = await self.get(task_id)
                 if row.status == "ended" and row.last_seq <= after:
                     return
-                with contextlib.suppress(asyncio.TimeoutError):
-                    await asyncio.wait_for(changed.wait(), self.poll_interval)
+                # Not wait_for: before Python 3.12 it drops a cancellation that
+                # comes in the same moment as a change.
+                with contextlib.suppress(TimeoutError):
+                    async with asyncio.timeout(self.poll_interval):
+                        await changed.wait()
         finally:
             unsubscribe()
 
