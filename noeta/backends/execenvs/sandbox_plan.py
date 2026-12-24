@@ -301,7 +301,12 @@ def plan_paths(settings: SandboxSettings, root: str, tmpdir: str,
     base = root
     home = str(noeta_home())
     deny_read = _expand(settings, [*DEFAULT_DENY_READ, home, *settings.deny_read], base)
-    projects = [os.path.realpath(p) for p in (root, *writable)]
+    user_deny = [os.path.realpath(p) for p in _expand(settings, settings.deny_write, base)]
+    # A directory the settings close to writes as a whole is only read: there
+    # is nothing to protect inside it (a placeholder could not be mounted) and
+    # no commit to make room for.
+    projects = [p for p in dict.fromkeys(os.path.realpath(p) for p in (root, *writable))
+                if not any(_within(p, d) for d in user_deny)]
     # A linked worktree's git data (git commits there), unless it lies in a
     # directory the command may not read.
     linked = [_linked_git_dirs(p) for p in projects]
@@ -309,8 +314,8 @@ def plan_paths(settings: SandboxSettings, root: str, tmpdir: str,
                      if not any(_within(w, d) for d in deny_read)]
     writes = [root, *_expand(settings, settings.allow_write, base), tmpdir, *writable,
               *linked_writes]
-    writes = [w for w in dict.fromkeys(os.path.realpath(w) for w in writes) if os.path.exists(w)]
-    user_deny = [os.path.realpath(p) for p in _expand(settings, settings.deny_write, base)]
+    writes = [w for w in dict.fromkeys(os.path.realpath(w) for w in writes)
+              if os.path.exists(w) and not any(_within(w, d) for d in user_deny)]
     # Placeholders go where a missing path matters: the denyWrite settings
     # and the protected paths of the working directories (not of TMPDIR or
     # allowWrite, which no one trusts as a project).

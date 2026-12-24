@@ -30,6 +30,10 @@ this repository. Their versions are listed on PyPI.
   was taken for that value and the command ran without asking, in plan mode too.
 - **`git diff` of a file outside the working directories asks**: `git diff /dev/null /etc/passwd`
   printed the file.
+- **A sandbox may close the working directory to writes.** With `sandbox.filesystem.denyWrite`
+  naming it (`.`), every command failed: the empty files that stand in for missing protected ones
+  could not be mounted there. Now commands read it and write nowhere but their temporary directory;
+  in a linked worktree the shared git directory is closed with it, so nothing can be committed.
 
 ## [1.2.6] - 2026-12-24
 
