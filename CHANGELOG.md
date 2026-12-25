@@ -8,6 +8,11 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+## [1.2.7] - 2026-12-24
+
+Plan mode and the other modes stop less on commands that only read, a sandbox can make the working
+directory read-only, and a compaction that ran out of output gets a second try that can work.
+
 ### Fixed
 
 - **More commands that only read run without asking**, in plan mode and the others, where Claude
