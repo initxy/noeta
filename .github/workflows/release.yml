@@ -1,4 +1,4 @@
-# Publish `noeta` and `noeta-tui` to PyPI, and `@initxy/noeta-web-sdk` and `@initxy/noeta-ui` to npm
+# Publish `noeta` and `noeta-tui` to PyPI, and `@sota-yang/noeta-web-sdk` and `@sota-yang/noeta-ui` to npm
 # (all one version), when a `v*` tag is pushed. Procedure: docs/releasing.md.
 # Auth is PyPI's and npm's Trusted Publishing (OIDC); no token is stored anywhere.
 

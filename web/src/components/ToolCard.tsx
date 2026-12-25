@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Item } from "../state/transcript";
-import { toolError, ToolOutput } from "@initxy/noeta-ui";
-import { Slot, toolSlot, useSlotCount, type ToolCall, type ToolSlotProps } from "@initxy/noeta-web-sdk";
+import { toolError, ToolOutput } from "@sota-yang/noeta-ui";
+import { Slot, toolSlot, useSlotCount, type ToolCall, type ToolSlotProps } from "@sota-yang/noeta-web-sdk";
 
 type Tool = Extract<Item, { kind: "tool" }>;
 

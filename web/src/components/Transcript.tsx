@@ -1,8 +1,8 @@
 import { Fragment, memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { shownRecords, type Item, type PluginRecordAt, type TaskState } from "../state/transcript";
 import { useApi, useTask, useTaskView, type TaskStore } from "../state/useTask";
-import { agentsSummary, editsSummary, groupItems, groupSummary, Markdown, poppedOut, type Block } from "@initxy/noeta-ui";
-import { recordSlot, Slot, SlotRegistry, SlotsContext } from "@initxy/noeta-web-sdk";
+import { agentsSummary, editsSummary, groupItems, groupSummary, Markdown, poppedOut, type Block } from "@sota-yang/noeta-ui";
+import { recordSlot, Slot, SlotRegistry, SlotsContext } from "@sota-yang/noeta-web-sdk";
 import { ToolCard } from "./ToolCard";
 
 function Thinking({ text, live }: { text: string; live?: boolean }) {

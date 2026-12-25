@@ -1,4 +1,4 @@
-import { Slot, SLOTS, SlotsContext } from "@initxy/noeta-web-sdk";
+import { Slot, SLOTS, SlotsContext } from "@sota-yang/noeta-web-sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Api, ApiError, bypassRefused, forgetConnection, initialConnection, saveConnection, type Connection } from "./api/client";
 import type { Command, Input, ModelInfo, Pending, Project, TaskSummary, TreeUsage } from "./api/types";

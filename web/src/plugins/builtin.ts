@@ -1,4 +1,4 @@
-import type { PluginModule } from "@initxy/noeta-web-sdk";
+import type { PluginModule } from "@sota-yang/noeta-web-sdk";
 import * as compaction from "./compaction";
 import * as findings from "./findings";
 import * as fs from "./fs";
@@ -17,7 +17,7 @@ import * as workflow from "./workflow";
 
 /** The web parts of plugins noeta ships, by plugin name: each under
  * web/src/plugins/<name>/, loaded through the same ctx and slots a
- * third-party web part gets (importing only react and `@initxy/*`), and
+ * third-party web part gets (importing only react and `@sota-yang/*`), and
  * only while the task runs that plugin. */
 export const BUILTIN_WEB_PARTS: Record<string, PluginModule> = {
   compaction,

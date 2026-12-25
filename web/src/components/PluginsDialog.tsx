@@ -1,5 +1,5 @@
-import { Badge, Button, Switch } from "@initxy/noeta-ui";
-import { Slot, SLOTS, useSlotCount, type SlotRegistry } from "@initxy/noeta-web-sdk";
+import { Badge, Button, Switch } from "@sota-yang/noeta-ui";
+import { Slot, SLOTS, useSlotCount, type SlotRegistry } from "@sota-yang/noeta-web-sdk";
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, type Api } from "../api/client";
 import type { MarketEntry, PluginInfo, PluginListing } from "../api/types";
