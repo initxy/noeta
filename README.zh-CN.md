@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/initxy/noeta/main/docs/assets/logo/noeta-logo-dark.svg">
-    <img alt="noeta" src="https://raw.githubusercontent.com/initxy/noeta/main/docs/assets/logo/noeta-logo-light.svg" height="88">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sota-yang/noeta/main/docs/assets/logo/noeta-logo-dark.svg">
+    <img alt="noeta" src="https://raw.githubusercontent.com/sota-yang/noeta/main/docs/assets/logo/noeta-logo-light.svg" height="88">
   </picture>
 </p>
 
@@ -14,17 +14,17 @@
 <p align="center">
   <a href="https://pypi.org/project/noeta/"><img alt="PyPI" src="https://img.shields.io/pypi/v/noeta?color=10b981"></a>
   <a href="https://pypi.org/project/noeta/"><img alt="Python" src="https://img.shields.io/pypi/pyversions/noeta"></a>
-  <a href="https://github.com/initxy/noeta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/initxy/noeta/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/initxy/noeta/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
-  <a href="https://initxy.github.io/noeta/zh/"><img alt="文档" src="https://img.shields.io/badge/文档-initxy.github.io%2Fnoeta-8b5cf6"></a>
+  <a href="https://github.com/sota-yang/noeta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sota-yang/noeta/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/sota-yang/noeta/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="https://sota-yang.github.io/noeta/zh/"><img alt="文档" src="https://img.shields.io/badge/文档-sota-yang.github.io%2Fnoeta-8b5cf6"></a>
 </p>
 
 <p align="center">
-  <a href="https://initxy.github.io/noeta/zh/">文档</a> ·
-  <a href="https://initxy.github.io/noeta/zh/start/quickstart">快速上手</a> ·
-  <a href="https://initxy.github.io/noeta/zh/how-it-works/">设计与原理</a> ·
-  <a href="https://initxy.github.io/noeta/zh/benchmarks">跑分</a> ·
-  <a href="https://github.com/initxy/noeta/blob/main/README.md">English</a>
+  <a href="https://sota-yang.github.io/noeta/zh/">文档</a> ·
+  <a href="https://sota-yang.github.io/noeta/zh/start/quickstart">快速上手</a> ·
+  <a href="https://sota-yang.github.io/noeta/zh/how-it-works/">设计与原理</a> ·
+  <a href="https://sota-yang.github.io/noeta/zh/benchmarks">跑分</a> ·
+  <a href="https://github.com/sota-yang/noeta/blob/main/README.md">English</a>
 </p>
 
 ---
@@ -36,7 +36,7 @@
 任务一个进程都不占。单机用 SQLite 也照样能跑，可以在终端里直接用，也可以嵌进 Python 程序。
 
 <p align="center">
-  <img alt="noeta 的终端界面在修一个失败的测试" src="https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/transcript.svg" width="760">
+  <img alt="noeta 的终端界面在修一个失败的测试" src="https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/transcript.svg" width="760">
 </p>
 
 ## 亮点
@@ -74,7 +74,7 @@
 | 跑完 111 题一轮的花费 | $5.01–5.77 | $5.70–6.25 | |
 
 结论是持平或略好：差值大约是 1.5 个标准误，不算显著，单跑一轮本身就会上下浮动 5 个百分点左右。
-每一轮的结果、重试情况、答案泄露的题目，见[完整跑分报告](https://initxy.github.io/noeta/zh/benchmarks)。
+每一轮的结果、重试情况、答案泄露的题目，见[完整跑分报告](https://sota-yang.github.io/noeta/zh/benchmarks)。
 
 ## 快速上手
 
@@ -100,7 +100,7 @@ export NOETA_MODEL=deepseek-flash NOETA_API_KEY=...
 
 `openai_compat` 的地址以 `/v1` 结尾；`anthropic` 只写到域名；`openai_responses` 写完整的
 `…/v1/responses`。这些设置也可以用命令行参数（`--model`、`--provider`、`--base-url`）或者写进
-`~/.noeta/config.toml`。详见[模型与服务商](https://initxy.github.io/noeta/zh/guides/models)。
+`~/.noeta/config.toml`。详见[模型与服务商](https://sota-yang.github.io/noeta/zh/guides/models)。
 
 </details>
 
@@ -142,10 +142,10 @@ noeta serve --no-worker --host 0.0.0.0    # API（需要 bearer token）
 noeta --server http://api.internal:8642   # 终端界面连过去
 ```
 
-工人挂了什么也不会留下：别的工人从日志停下的地方接手。详见[作为服务端运行](https://initxy.github.io/noeta/zh/guides/server)。
-想先在一台 Docker 主机上试试，[`deploy/`](https://github.com/initxy/noeta/tree/main/deploy) 里有
+工人挂了什么也不会留下：别的工人从日志停下的地方接手。详见[作为服务端运行](https://sota-yang.github.io/noeta/zh/guides/server)。
+想先在一台 Docker 主机上试试，[`deploy/`](https://github.com/sota-yang/noeta/tree/main/deploy) 里有
 Dockerfile 和一份 compose 文件（Postgres、`noeta serve` 加三个工人），说明见
-[用 Docker 部署](https://initxy.github.io/noeta/zh/guides/docker)。
+[用 Docker 部署](https://sota-yang.github.io/noeta/zh/guides/docker)。
 
 ## 嵌进 Python
 
@@ -169,14 +169,14 @@ asyncio.run(main())
 ```
 
 `noeta.LocalApp` 把存储、工人和客户端放在一个进程里；`noeta.connect(url)` 连一个存储地址或者
-`noeta serve` 服务。详见[嵌入到程序里](https://initxy.github.io/noeta/zh/start/embedding)。
+`noeta serve` 服务。详见[嵌入到程序里](https://sota-yang.github.io/noeta/zh/start/embedding)。
 
 ## 扩展
 
 用 Python 写插件，通过 entry point 发布，或者直接丢一个文件到 `~/.noeta/plugins/`。子代理是
 Claude Code 格式的 markdown 文件，提示词都有名字、可以覆盖，Claude Code 的插件目录原样加载。
-[写插件](https://initxy.github.io/noeta/zh/guides/plugins) ·
-[和 Claude Code、pi、DeepSeek Harness 的对比](https://initxy.github.io/noeta/zh/operations/comparison)
+[写插件](https://sota-yang.github.io/noeta/zh/guides/plugins) ·
+[和 Claude Code、pi、DeepSeek Harness 的对比](https://sota-yang.github.io/noeta/zh/operations/comparison)
 
 ## 原理
 
@@ -193,16 +193,16 @@ Claude Code 格式的 markdown 文件，提示词都有名字、可以覆盖，C
 
 工人认领一个任务，把日志重放成当前状态，调一次模型，跑完工具，再把发生的事追加回日志。每次写入
 都带着它预期的位置和手里的认领凭证，所以一个卡住、丢了认领的工人永远写不进去。
-[设计与原理](https://initxy.github.io/noeta/zh/how-it-works/)讲了每个部分怎么做、为什么这么做。
+[设计与原理](https://sota-yang.github.io/noeta/zh/how-it-works/)讲了每个部分怎么做、为什么这么做。
 
 ## 参与贡献
 
-欢迎提 issue 和 PR。先看 [CONTRIBUTING.md](https://github.com/initxy/noeta/blob/main/CONTRIBUTING.md)；
-术语表在 [CONTEXT.md](https://github.com/initxy/noeta/blob/main/CONTEXT.md)，设计决策在
-[docs/adr/](https://github.com/initxy/noeta/blob/main/docs/adr/index.md)。安全问题见
-[SECURITY.md](https://github.com/initxy/noeta/blob/main/SECURITY.md)，变更记录见
-[CHANGELOG.md](https://github.com/initxy/noeta/blob/main/CHANGELOG.md)。
+欢迎提 issue 和 PR。先看 [CONTRIBUTING.md](https://github.com/sota-yang/noeta/blob/main/CONTRIBUTING.md)；
+术语表在 [CONTEXT.md](https://github.com/sota-yang/noeta/blob/main/CONTEXT.md)，设计决策在
+[docs/adr/](https://github.com/sota-yang/noeta/blob/main/docs/adr/index.md)。安全问题见
+[SECURITY.md](https://github.com/sota-yang/noeta/blob/main/SECURITY.md)，变更记录见
+[CHANGELOG.md](https://github.com/sota-yang/noeta/blob/main/CHANGELOG.md)。
 
 ## 许可证
 
-[Apache-2.0](https://github.com/initxy/noeta/blob/main/LICENSE)
+[Apache-2.0](https://github.com/sota-yang/noeta/blob/main/LICENSE)

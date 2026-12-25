@@ -581,7 +581,7 @@ def test_per_task_bindings_are_bounded() -> None:
 
 
 def test_the_user_agent_points_at_the_project() -> None:
-    assert HttpFetchTransport().user_agent.endswith("(+https://github.com/initxy/noeta)")
+    assert HttpFetchTransport().user_agent.endswith("(+https://github.com/sota-yang/noeta)")
 
 
 async def test_digest_runs_through_the_runner(store: SqliteStore, tmp_path: Path) -> None:

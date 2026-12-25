@@ -6,7 +6,7 @@ noeta 的每个任务都是一条只追加的事件日志。本页讲日志里�
 
 一个任务可能跑几分钟，也可能跑好几天；它调用有副作用的工具，等人回话，还得扛住崩溃、在进程和机器之间搬家。它的状态总得放在某个地方：进程内存里、原地更新的数据库行里，或者一条日志里。
 
-noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）：
+noeta 放在日志里（[ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）：
 
 - 日志里只有少数几种固定的事件类型（`noeta/core/events.py`）。
 - 任务状态是日志的**折叠**（fold）结果：按顺序读事件，一条条应用上去。不做 I/O，不看时钟，没有随机数（`noeta/core/loop/state.py`）。
@@ -81,7 +81,7 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 折叠不做 I/O。`pyproject.toml` 里有一条引用规则专门管它：`noeta.core.loop` 不准引用运行器、存储和 provider。同样的事件永远得到同样的状态，恢复的全部基础就在这里。
 
-插件的 `reduce(state, kind, data)` 也必须同样是纯的。它只看到自己的记录（以及它在 `Extension.folds` 里声明要一起折叠的那些插件的记录），外加内核的一种记录：`core.erased`，在人的消息被从对话里抹掉时出现（提示词被拦下，[ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
+插件的 `reduce(state, kind, data)` 也必须同样是纯的。它只看到自己的记录（以及它在 `Extension.folds` 里声明要一起折叠的那些插件的记录），外加内核的一种记录：`core.erased`，在人的消息被从对话里抹掉时出现（提示词被拦下，[ADR-026](https://github.com/sota-yang/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
 
 ## 请求是状态的函数 {#the-request-is-a-function-of-the-state}
 
@@ -96,7 +96,7 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 ## 日志是唯一完整的记录
 
-从 [ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md) 起，折叠只保留下一步需要的东西。压缩之后，`state.messages` 是摘要加上摘要之后的内容，而不是发过的每一条消息。完整的东西都在日志里。
+从 [ADR-030](https://github.com/sota-yang/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md) 起，折叠只保留下一步需要的东西。压缩之后，`state.messages` 是摘要加上摘要之后的内容，而不是发过的每一条消息。完整的东西都在日志里。
 
 <Diagram name="core-log-vs-fold" />
 
@@ -120,17 +120,17 @@ noeta 放在日志里（[ADR-001](https://github.com/initxy/noeta/blob/main/docs
 
 ## 快照 {#snapshots}
 
-每次认领都把很长的日志从头折叠一遍会越来越慢：任务每次等待、崩溃、换机器之后都要被重新认领，代价会随任务年龄增长。**快照**是任务在某个序号时的折叠结果，存下来之后，认领时只要折叠快照加上它之后的事件（[ADR-006](https://github.com/initxy/noeta/blob/main/docs/adr/006-fold-snapshots.md)）。
+每次认领都把很长的日志从头折叠一遍会越来越慢：任务每次等待、崩溃、换机器之后都要被重新认领，代价会随任务年龄增长。**快照**是任务在某个序号时的折叠结果，存下来之后，认领时只要折叠快照加上它之后的事件（[ADR-006](https://github.com/sota-yang/noeta/blob/main/docs/adr/006-fold-snapshots.md)）。
 
 <Diagram name="core-snapshot" />
 
-**什么时候写。**每次追加之后（认领时刚加载完也算），当日志比最新快照多出至少 `Runtime.snapshot_every` 条事件（默认 100；`noeta worker --snapshot-every`，`0` 表示从不写），**并且**这些事件编码后的字节数至少是快照大小的十分之一（`SNAPSHOT_GROWTH`），就写一份新的（`noeta/core/runner/snapshotting.py`）。把间隔和快照大小挂钩，快照的大小就按几何级数增长，写入的总字节数保持在日志大小的 11 倍左右以内，而认领时要折叠的事件最多只有快照字节数的十分之一。用固定间隔时，一条 21,627 条事件的日志写了 699 MiB 快照（日志的 91 倍）；换成这条规则后是 75 MiB（[ADR-012](https://github.com/initxy/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)）。
+**什么时候写。**每次追加之后（认领时刚加载完也算），当日志比最新快照多出至少 `Runtime.snapshot_every` 条事件（默认 100；`noeta worker --snapshot-every`，`0` 表示从不写），**并且**这些事件编码后的字节数至少是快照大小的十分之一（`SNAPSHOT_GROWTH`），就写一份新的（`noeta/core/runner/snapshotting.py`）。把间隔和快照大小挂钩，快照的大小就按几何级数增长，写入的总字节数保持在日志大小的 11 倍左右以内，而认领时要折叠的事件最多只有快照字节数的十分之一。用固定间隔时，一条 21,627 条事件的日志写了 699 MiB 快照（日志的 91 倍）；换成这条规则后是 75 MiB（[ADR-012](https://github.com/sota-yang/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)）。
 
 **怎么写。**在后台，从上一份快照之后**已经存进存储的**事件折叠而来，从不拿工人手里的实时状态，所以快照一定就是折叠日志得到的结果。状态必须能原样解码回来才会保存（`snapshots.encode`）；某个插件的状态没法被编码如实承载时，这个任务就不写快照，绝不写一份错的。写快照不需要认领：它是日志前缀的折叠结果，而日志前缀永远不变。
 
 **按折叠代码定版本。**快照的版本是一个哈希，算进了内核负责折叠的模块（`events`、`records`、`types`、`loop/state`，以及它们在 noeta 里引用到的所有模块）、代理名、每个插件的版本记录（名字、来源、版本号或文件哈希、参数），以及每个插件的类和它们引用的模块的源码（`noeta/core/snapshots.py`）。源码哈希每个进程只算一次（工人启动时，或者第一次遇到某个代理时），所以磁盘上的代码升级了，正在跑的工人打上的版本也不会变。工人只用和自己同版本的快照，否则就从头折叠日志。升级或改插件只会让快照用不上，永远不会让旧的折叠规则被套用。手工维护版本号的方案被否掉了，因为忘了改号就会折叠出错误的结果。
 
-**两个版本同时存在。**每个任务最多保留 `SNAPSHOT_VERSIONS`（2）份，每个折叠版本一份，这样滚动升级期间新旧两个版本的工人不会互相覆盖（[ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
+**两个版本同时存在。**每个任务最多保留 `SNAPSHOT_VERSIONS`（2）份，每个折叠版本一份，这样滚动升级期间新旧两个版本的工人不会互相覆盖（[ADR-023](https://github.com/sota-yang/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
 
 **结束时删除。**结束任务的那次追加会在同一个事务里删掉它的快照，`put_snapshot` 也不会给已结束的任务留快照：已结束的任务不会再被认领。
 

@@ -40,7 +40,7 @@
 网页文件，见下文）。
 
 token 取自 `NOETA_SERVER_TOKEN`；没有的话用服务端 `~/.noeta/server-token`（只有属主能读）里的那个，
-第一次启动时生成（[ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）；每次启动都会打印带 `#token=…` 的地址。
+第一次启动时生成（[ADR-034](https://github.com/sota-yang/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）；每次启动都会打印带 `#token=…` 的地址。
 在自己的代码里构建这个应用时，调用 `noeta.host.http.create_app(client, token=…)` 或
 `token_sha256=…`；不要 token 只能显式传 `auth=False`。
 

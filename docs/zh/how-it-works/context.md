@@ -44,7 +44,7 @@
 
 ### 延迟加载的工具
 
-`ToolFlags` 里设了 `deferred=True` 的工具，只把名字告诉模型，等模型用 `ToolSearch` 加载之后才发完整定义（Claude Code 的延迟加载，见 [ADR-017](https://github.com/initxy/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)）。MCP 工具默认都延迟加载，这样接了二十个服务器，也不会让每次请求都背着它们的全部参数说明。
+`ToolFlags` 里设了 `deferred=True` 的工具，只把名字告诉模型，等模型用 `ToolSearch` 加载之后才发完整定义（Claude Code 的延迟加载，见 [ADR-017](https://github.com/sota-yang/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)）。MCP 工具默认都延迟加载，这样接了二十个服务器，也不会让每次请求都背着它们的全部参数说明。
 
 - `tool_search` 插件（`noeta/plugins/tool_search`）通过 `tool_changes` 加上 `ToolSearch`，并扣下所有还没加载的延迟工具。模型直接调用一个被扣下的工具，会在任何权限检查之前就收到一个错误，告诉它先加载。
 - 某个工具结果里点名了它（一个 `ToolReference` 块），这个工具就算加载了。插件把这些名字和那个结果一起记下，所以压缩不会把工具"卸载"，从别的任务接着跑的任务也保留来源任务已加载的工具。
@@ -142,7 +142,7 @@ OpenAI 的两种接口没有标记可打；那边的服务器自己缓存前缀�
 
 ### 提前在后台写摘要 {#writing-the-summary-ahead}
 
-从有效窗口的大约 80% 起，较早几轮的摘要在后台写（`auto_compact_precompute`，默认开），到了阈值直接换上，那一步不用再等总结调用。难点在于：一个任务只有一个写者，每次请求都只由日志决定，所以在这一步之外算出来的结果，不能由算它的那段代码直接写进去（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
+从有效窗口的大约 80% 起，较早几轮的摘要在后台写（`auto_compact_precompute`，默认开），到了阈值直接换上，那一步不用再等总结调用。难点在于：一个任务只有一个写者，每次请求都只由日志决定，所以在这一步之外算出来的结果，不能由算它的那段代码直接写进去（[ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
 
 <Diagram name="ctx-precompute" caption="后台写好的摘要经收件箱回来" />
 
@@ -176,7 +176,7 @@ OpenAI 的两种接口没有标记可打；那边的服务器自己缓存前缀�
 
 <Diagram name="ctx-log-fold" caption="ADR-030：日志是唯一完整的记录" />
 
-压缩改变的是折叠结果，从不改日志。事件日志是唯一完整的记录；`TaskState` 只留模型看得到的对话（被压缩控制住长度）、几项内核需要的事实（`prompt_seq`，即用户最新一条消息的 seq；用量；计时器），以及各插件自己的状态（[ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)）。插件如果需要压缩之前的某件事，就在它发生时记进自己的状态（`tool_search` 加载过的工具、memory 读过的页），很少用到的就去读日志（完整记录文件就是这样生成的）。从别的任务接着跑的任务，带走的是来源任务压缩后的对话和各插件状态，更早的不带。这样[快照](./event-log.md)的大小跟着下一步需要的东西走：一个压缩过 14 次的测试任务，快照从 255 KB 降到 5.9 KB。
+压缩改变的是折叠结果，从不改日志。事件日志是唯一完整的记录；`TaskState` 只留模型看得到的对话（被压缩控制住长度）、几项内核需要的事实（`prompt_seq`，即用户最新一条消息的 seq；用量；计时器），以及各插件自己的状态（[ADR-030](https://github.com/sota-yang/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)）。插件如果需要压缩之前的某件事，就在它发生时记进自己的状态（`tool_search` 加载过的工具、memory 读过的页），很少用到的就去读日志（完整记录文件就是这样生成的）。从别的任务接着跑的任务，带走的是来源任务压缩后的对话和各插件状态，更早的不带。这样[快照](./event-log.md)的大小跟着下一步需要的东西走：一个压缩过 14 次的测试任务，快照从 255 KB 降到 5.9 KB。
 
 ## 预算 {#budgets}
 

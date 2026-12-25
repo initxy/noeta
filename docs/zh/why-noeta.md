@@ -16,12 +16,12 @@ Postgres 存储，哪个 worker 都能接着跑任何任务。
    noeta 发同样的工具名和参数格式，保留 Claude Code 提示词各部分的规则和顺序（但用自己的话写），
    发同样的提醒和通知，用同样的方式压缩上下文，发给 provider 的请求结构也一样。任何差异都算 bug，
    除非它连同理由一起登记在案；`make parity` 会重放录下来的 Claude Code 真实会话来核对
-   （[如何对齐 Claude Code](./how-it-works/parity.md)、[ADR-003](https://github.com/initxy/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)、
-   [`parity/deviations.md`](https://github.com/initxy/noeta/blob/main/parity/deviations.md)）。
+   （[如何对齐 Claude Code](./how-it-works/parity.md)、[ADR-003](https://github.com/sota-yang/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)、
+   [`parity/deviations.md`](https://github.com/sota-yang/noeta/blob/main/parity/deviations.md)）。
 2. **底下，一个任务就是一条只追加、只有一个写入者的日志。** 正在跑的任务没有任何东西只活在某个
    进程里。worker 认领任务，重放日志得到状态，走一步，再把发生的事追加进去。任何 worker 都能接手
    任何任务，崩溃后不会稀里糊涂地重复有副作用的操作，等人回复的任务什么资源都不占
-   （[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)、
+   （[ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)、
    [任务就是一条日志](./how-it-works/event-log.md)）。
 
 ## 适合用来做什么
@@ -56,10 +56,10 @@ Postgres 存储，哪个 worker 都能接着跑任何任务。
   `AGENTS.md`，以及机器的管理员目录。里面的格式是 Claude Code 的，所以迁移就是复制一下；但
   `~/.claude/`、`.claude/`、`CLAUDE.md`、`.mcp.json` 从来不读，两个工具不会互相跑对方的 hooks
   或服务器
-  （[ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。
+  （[ADR-004](https://github.com/sota-yang/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。
 - **不做多租户。** 一个存储、一台服务端只服务一方：谁拿着服务端的 token，谁就能操作所有任务，
   工具以 worker 的系统用户身份运行。要隔开不同的人，就给他们各自的服务端和存储，或者在扩展点上
-  自己做隔离（[ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
+  自己做隔离（[ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
 - **不是工作流引擎。** 不需要画流程图。每一步由模型决定；固定的流程就是一个代理加几个子代理
   （或者像 Claude Code 那样用 `Workflow` 工具）。
 - **不是托管服务。** 它跑在你的进程里、你的机器上、你的存储上。没有 noeta 云，也不往回报信。

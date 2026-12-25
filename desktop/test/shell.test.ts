@@ -56,7 +56,7 @@ describe("links", () => {
     expect(linkTarget("http://127.0.0.1:5000/assets/x.js", app)).toBe("refuse");
   });
   it("opens other web links in the browser", () => {
-    expect(linkTarget("https://github.com/initxy/noeta", app)).toBe("browser");
+    expect(linkTarget("https://github.com/sota-yang/noeta", app)).toBe("browser");
     expect(linkTarget("http://127.0.0.1:5001/", app)).toBe("browser");
   });
   it("refuses other schemes", () => {

@@ -82,4 +82,4 @@ noeta 由两部分组成：一个很小的内核，负责按只追加的日志�
 - [如何对齐 Claude Code](./parity.md)
 - [事件参考](../reference/events.md)：每种事件和它的字段。
 
-这些设计背后的决定都以 ADR 的形式记在仓库里（[`docs/adr/`](https://github.com/initxy/noeta/blob/main/docs/adr/index.md)），术语表在 [`CONTEXT.md`](https://github.com/initxy/noeta/blob/main/CONTEXT.md)。
+这些设计背后的决定都以 ADR 的形式记在仓库里（[`docs/adr/`](https://github.com/sota-yang/noeta/blob/main/docs/adr/index.md)），术语表在 [`CONTEXT.md`](https://github.com/sota-yang/noeta/blob/main/CONTEXT.md)。

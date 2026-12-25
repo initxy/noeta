@@ -10,7 +10,7 @@ A task runs for minutes or days, calls tools with side effects, waits for people
 survive crashes and move between processes and machines. Its state has to live somewhere: in a
 process's memory, in rows updated in place, or in a log.
 
-noeta keeps it in a log ([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)):
+noeta keeps it in a log ([ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)):
 
 - The log holds a small, fixed set of event types (`noeta/core/events.py`).
 - The task's state is a **fold** of the log: read the events in order, apply each one. No I/O,
@@ -122,7 +122,7 @@ is the whole basis of recovery.
 A plugin's `reduce(state, kind, data)` must be pure in the same way. It sees only its own
 records (and the records of plugins it declares in `Extension.folds`), plus one kernel kind,
 `core.erased`, when the person's messages are erased from the conversation (a blocked prompt,
-[ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
+[ADR-026](https://github.com/sota-yang/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
 
 ## The request is a function of the state
 
@@ -144,7 +144,7 @@ visible. How the request is laid out for caching is on
 
 ## The log is the only full transcript
 
-Since [ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)
+Since [ADR-030](https://github.com/sota-yang/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)
 the fold keeps only what the next step needs. After a compaction, `state.messages` is the
 summary plus what follows it, not every message ever sent. The log keeps everything.
 
@@ -192,7 +192,7 @@ task next. See [Context, caching and compaction](./context.md).
 Folding a long log on every claim gets slow: a task is claimed again after every wait, crash or
 move, so the cost would grow with the task's age. A **snapshot** is a task's folded state as of
 one seq, stored so a claim folds the snapshot plus the events after it
-([ADR-006](https://github.com/initxy/noeta/blob/main/docs/adr/006-fold-snapshots.md)).
+([ADR-006](https://github.com/sota-yang/noeta/blob/main/docs/adr/006-fold-snapshots.md)).
 
 <Diagram name="core-snapshot" />
 
@@ -203,7 +203,7 @@ tenth (`SNAPSHOT_GROWTH`) of the snapshot's size (`noeta/core/runner/snapshottin
 grow geometrically, so the bytes written stay within about 11 times the log's, while a claim
 folds at most a tenth of the snapshot's bytes in events. With a fixed interval, a 21,627-event
 log wrote 699 MiB of snapshots (91 times the log); with this rule, 75 MiB
-([ADR-012](https://github.com/initxy/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)).
+([ADR-012](https://github.com/sota-yang/noeta/blob/main/docs/adr/012-snapshots-follow-state-size.md)).
 
 **How.** In the background, folded from the *stored* events after the previous snapshot, never
 from the runner's live state, so a snapshot is exactly what a fold of the log gives. A state is
@@ -223,7 +223,7 @@ fold.
 
 **Two versions at once.** A store keeps at most `SNAPSHOT_VERSIONS` (2) per task, one per fold
 version, so during a rolling upgrade workers of two versions do not overwrite each other's
-([ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
+([ADR-023](https://github.com/sota-yang/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
 
 **Deleted at the end.** The append that ends a task deletes its snapshots in the same
 transaction, and `put_snapshot` keeps none for an ended task: nothing claims an ended task again.

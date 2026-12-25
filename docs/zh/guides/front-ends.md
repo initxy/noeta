@@ -69,7 +69,7 @@ noeta service logs
 
 ## 桌面版
 
-桌面版就是放进独立窗口的网页版，后面连一个它自己启动、自己关闭的本地 `noeta serve`。每次发版，[GitHub Releases](https://github.com/initxy/noeta/releases) 里都附有 macOS（`.dmg`）和 Linux（`.AppImage`、`.deb`）的安装包。安装包没有签名：macOS 上第一次打开要右键点应用、选 **打开**（直接双击会提示无法验证开发者）；AppImage 要先 `chmod +x`。应用本身不带 noeta，要在同一台机器上另外装，并带上 server 这个 extra（`uv tool install 'noeta[tui,server]'`）；没装的话窗口里会显示这条命令。
+桌面版就是放进独立窗口的网页版，后面连一个它自己启动、自己关闭的本地 `noeta serve`。每次发版，[GitHub Releases](https://github.com/sota-yang/noeta/releases) 里都附有 macOS（`.dmg`）和 Linux（`.AppImage`、`.deb`）的安装包。安装包没有签名：macOS 上第一次打开要右键点应用、选 **打开**（直接双击会提示无法验证开发者）；AppImage 要先 `chmod +x`。应用本身不带 noeta，要在同一台机器上另外装，并带上 server 这个 extra（`uv tool install 'noeta[tui,server]'`）；没装的话窗口里会显示这条命令。
 
 不用连接、不用粘贴任何东西：启动时它找到 `noeta`，挑一个空闲的本机端口，为这次运行生成一个新令牌，然后在你的主目录里启动
 

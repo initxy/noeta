@@ -85,7 +85,7 @@ A long conversation stays quick: only its end is laid out, and older messages co
 scroll up to them. Scrolled up, the transcript stays where you are while the task goes on;
 back at the end, it follows again.
 
-![The transcript](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/transcript.svg)
+![The transcript](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/transcript.svg)
 
 A new screen creates its task only when you send the first message, so a start, `/clear` or
 `/new` you type nothing after leaves no empty task behind (as Claude Code saves a session only
@@ -148,7 +148,7 @@ of a choice, `y` / `a` / `n`, `Esc` for no. `Tab` on Yes or No opens a line for 
 to add: with a no it becomes the reason the model reads, with a yes words it reads beside the
 call's result.
 
-![An approval card](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/approval.svg)
+![An approval card](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/approval.svg)
 
 A question from the model (`AskUserQuestion`) opens Claude Code's dialog: the question, its
 numbered options with a description under each, a "Type something." row to answer in your own
@@ -274,7 +274,7 @@ fetched; installing runs nothing from the plugin, and tasks load it from their n
 Attached to a server, installing and removing work only on a server that allows them over
 HTTP (loopback, or `--allow-plugin-install`); otherwise the UI shows the server's reason.
 
-![The plugins menu](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/plugins.svg)
+![The plugins menu](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/plugins.svg)
 
 What a task's plugins show (their `ui` hook, [the Extension reference](../reference/extension.md#front-ends))
 is fetched again shortly after the task's log advances:

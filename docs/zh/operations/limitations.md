@@ -2,9 +2,9 @@
 
 按目前的代码，noeta 不做什么、哪些地方做得不如你预期。每条都注明来历：是定下来的决定（没有新决定不会变），
 还是记在
-[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/initxy/noeta/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
+[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/sota-yang/noeta/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
 里的待办（可能会变）。和 Claude Code 在模型可见层面的每一处差异，连同理由，都列在
-[`parity/deviations.md`](https://github.com/initxy/noeta/blob/main/parity/deviations.md)；本页只挑你最可能碰到的。
+[`parity/deviations.md`](https://github.com/sota-yang/noeta/blob/main/parity/deviations.md)；本页只挑你最可能碰到的。
 
 ## 版本与平台
 
@@ -17,7 +17,7 @@
 
 一个存储加一个服务端只服务一方。拿到服务端令牌的人能操作所有任务，工具以工人进程的系统用户身份运行。
 没有租户、没有用户、没有按人配额
-（[ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
+（[ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。
 要把几方隔开，就给每一方单独的服务端和存储 schema，或者在宿主代码里自己做隔离（见[作为服务端运行](../guides/server.md)）。
 
 ## 多台机器
@@ -100,7 +100,7 @@
 有意不做，并附理由；要改需要新的决定。
 
 - **不发遥测、不上传日志、不检查更新**
-  （[ADR-010](https://github.com/initxy/noeta/blob/main/docs/adr/010-nothing-uploaded-by-default.md)）。
+  （[ADR-010](https://github.com/sota-yang/noeta/blob/main/docs/adr/010-nothing-uploaded-by-default.md)）。
   只会联系你配置的模型 provider。
 - **不给插件代码套沙箱。** 插件就是工人进程里的 Python，CPython 关不住它。隔离放在真能做到的地方：执行环境、MCP 服务器、命令式 hook。
 - **插件文件里不能定义 provider**：任务记下的插件清单不涵盖 provider，只装在一台工人上的 provider 会破坏「任何工人都能接着跑任何任务」。

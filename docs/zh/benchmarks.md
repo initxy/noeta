@@ -2,7 +2,7 @@
 
 noeta 1.0 在公开编程评测上和 Claude Code 比得怎么样：跑了什么、结果如何、结果说明不了什么、怎么
 自己再跑一遍。完整记录（每一轮、重试、适配器、Docker 配置）在
-[`bench/README.md`](https://github.com/initxy/noeta/blob/main/bench/README.md)。
+[`bench/README.md`](https://github.com/sota-yang/noeta/blob/main/bench/README.md)。
 
 ## 主要结果
 
@@ -163,4 +163,4 @@ effort 也最好指定：不指定时，请求带的是模型目录里这一行�
 目录里没有的模型 id 需要一个模型描述文件（`NOETA_MODELS_CONFIG`，或者用
 `NOETA_MODEL_CONTEXT_WINDOW` 和 `NOETA_MODEL_MAX_OUTPUT_TOKENS` 让适配器生成一个），否则按 128K /
 16K 运行。受限网络、Docker 清理、网关并发、固定 SWE-bench 子集等内容见
-[`bench/README.md`](https://github.com/initxy/noeta/blob/main/bench/README.md)。
+[`bench/README.md`](https://github.com/sota-yang/noeta/blob/main/bench/README.md)。

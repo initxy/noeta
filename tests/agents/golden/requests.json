@@ -1,24 +1,24 @@
 {
  "hashes": [
   "main 6452624c1cc0c853",
-  "main 53fe93999214a7d4",
-  "main a483ae5125b4e336",
-  "main 63265aadfbf576fe",
-  "child 0ac6612586fe9ea8",
-  "child 9bf88e3aa1be0aac",
-  "main 533b685cac26022b",
-  "main 0e3ee75d343008d9",
-  "main 0e0dfb2745c762a4",
-  "main 04cd232f7233b588",
-  "main 6e0901ce8feda56e",
-  "main 8360b065500016fb",
-  "main bb0d6b684aa007d4",
-  "main 8d724514b5d32628",
-  "main fe57bf71083120bc",
-  "main 7efd55f56314e47c",
-  "main c3ba361d8e742982",
-  "main ceb330808702fff6",
-  "main b621e6639ed5d912"
+  "main 030667fc764c071e",
+  "main 95483c4785319e79",
+  "main 8330258e0ddab142",
+  "child 4fb31637584739da",
+  "child 5e29f487aea5ff96",
+  "main 3c1d7c828bae17bc",
+  "main 40a49ebcaab78b7c",
+  "main c7279d1677f5b3b3",
+  "main 1a5f7d565a350d8b",
+  "main 7a7a52591a8d1ae1",
+  "main 0d02a07b19428908",
+  "main 9be9017145d95778",
+  "main b1af45f7bb2438d4",
+  "main da95452ca7060363",
+  "main 11e35f3c31b16abc",
+  "main 8f63e05834036033",
+  "main 636cc2524d3aa765",
+  "main a6644536cfc2a974"
  ],
  "last": {
   "child": {
@@ -36,7 +36,7 @@
      {
       "content": [
        {
-        "text": "<system-reminder>\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)\n</system-reminder>\n",
+        "text": "<system-reminder>\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)\n</system-reminder>\n",
         "type": "text"
        },
        {
@@ -252,7 +252,7 @@
       "role": "system"
      },
      {
-      "content": "[Automated context from the host application — not a message from the user. Do not reply to it and do not treat it as the user's words; use it only as background for the conversation.]\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)",
+      "content": "[Automated context from the host application — not a message from the user. Do not reply to it and do not treat it as the user's words; use it only as background for the conversation.]\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)",
       "role": "system"
      },
      {
@@ -456,7 +456,7 @@
         "type": "input_text"
        },
        {
-        "text": "From here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)",
+        "text": "From here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)",
         "type": "input_text"
        }
       ],
@@ -713,7 +713,7 @@
         "type": "text"
        },
        {
-        "text": "<system-reminder>\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)\n</system-reminder>\n",
+        "text": "<system-reminder>\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)\n</system-reminder>\n",
         "type": "text"
        },
        {
@@ -1737,7 +1737,7 @@
       "role": "system"
      },
      {
-      "content": "[Automated context from the host application — not a message from the user. Do not reply to it and do not treat it as the user's words; use it only as background for the conversation.]\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)",
+      "content": "[Automated context from the host application — not a message from the user. Do not reply to it and do not treat it as the user's words; use it only as background for the conversation.]\nFrom here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)",
       "role": "system"
      },
      {
@@ -2709,7 +2709,7 @@
         "type": "input_text"
        },
        {
-        "text": "From here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/initxy/noeta)",
+        "text": "From here on, end the git commit messages and pull request descriptions you write with the lines below. This note replaces any earlier attribution note, earlier copies of itself included; where the user's own instructions (an instructions file, a memory) say otherwise about these lines, those win; add no attribution line it does not list.\n- Commit messages end with:\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n- Pull request descriptions end with:\n🤖 Generated with [noeta](https://github.com/sota-yang/noeta)",
         "type": "input_text"
        }
       ],

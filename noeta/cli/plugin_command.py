@@ -62,7 +62,7 @@ MARKETPLACES_FILE = "marketplaces.json"
 MARKET_CACHE = "marketplace-cache"
 #: The official marketplace: configured until the person removes it.
 OFFICIAL_MARKETPLACE = "noeta-plugins"
-OFFICIAL_SOURCE = "https://github.com/initxy/noeta-plugins"
+OFFICIAL_SOURCE = "https://github.com/sota-yang/noeta-plugins"
 #: Seconds a marketplace read at its default branch is used before it is
 #: read again (one at a commit never changes).
 MARKET_TTL = 3600.0

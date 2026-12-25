@@ -15,7 +15,7 @@ optional: a plugin that only adds a tool implements `tools`, one that only gates
 `before_tool`. Providers, exec envs, stores and channels are backends with their own small
 protocols, not plugins.
 
-Why one interface ([ADR-002](https://github.com/initxy/noeta/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)):
+Why one interface ([ADR-002](https://github.com/sota-yang/noeta/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)):
 
 - **A third-party plugin has every power a built-in has.** The 27 built-in plugins register
   exactly as an outside package would, so they prove the interface is enough. An interface per
@@ -109,7 +109,7 @@ read back with `view.ext_state(name)` and tools with `ctx.state[name]`.
   records front ends read by a fixed name (plan mode keeps its switches under `permissions`).
 - **Erasing.** When a blocked prompt is erased, every reducer is called with
   `records.ERASED_KIND` and the erased seqs, so a plugin takes back what it recorded for those
-  messages ([ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
+  messages ([ADR-026](https://github.com/sota-yang/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)).
 - **Continuing.** `continue_state` decides what a fork or a resumed sub-agent starts from; what
   belongs to the source's run (its timers, running jobs) stays there.
 - **The kernel does the same.** Its own entries are `ExtensionRecorded` under
@@ -117,7 +117,7 @@ read back with `view.ext_state(name)` and tools with `ctx.state[name]`.
 
 A plugin that runs model work in the background records only a job id, and has the result come
 back through the task's inbox, where `on_event` records it
-([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md);
+([ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md);
 compaction's [summary written ahead](./context.md#writing-the-summary-ahead) is the example).
 
 ## Finding plugins
@@ -170,7 +170,7 @@ installs.
 ## Front-end parts
 
 A plugin also carries what front ends show of it, so one switch takes its tools and its UI
-away together ([ADR-033](https://github.com/initxy/noeta/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)):
+away together ([ADR-033](https://github.com/sota-yang/noeta/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)):
 
 - **UI data** (`Extension.ui`) is computed from the folded state, like reminders, and every
   front end draws it, the terminal UI included, without running any plugin code.

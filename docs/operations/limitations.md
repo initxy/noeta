@@ -3,9 +3,9 @@
 What noeta does not do, or does less well than you might expect, as of the current code. Each
 item says where it comes from: a decision (won't change without a new one), or an open follow-up
 recorded in
-[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/initxy/noeta/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
+[`docs/specs/2026-10-29-open-source-follow-ups.md`](https://github.com/sota-yang/noeta/blob/main/docs/specs/2026-10-29-open-source-follow-ups.md)
 (may change). Every model-visible difference from Claude Code is listed, with its reason, in
-[`parity/deviations.md`](https://github.com/initxy/noeta/blob/main/parity/deviations.md); this
+[`parity/deviations.md`](https://github.com/sota-yang/noeta/blob/main/parity/deviations.md); this
 page picks the ones you are most likely to notice.
 
 ## Status and platforms
@@ -21,7 +21,7 @@ page picks the ones you are most likely to notice.
 
 A store and a server serve one party. Whoever holds the server token drives every task, and
 tools run as the worker's OS user. There are no tenants, users or per-user quotas
-([ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
+([ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
 keep parties apart, give each its own server and store schema, or build the separation in host
 code ([run it as a server](../guides/server.md)).
 
@@ -140,7 +140,7 @@ Recorded follow-ups that a careful operator may run into:
 Left out on purpose, with the reason; changing any of these takes a new decision.
 
 - **No telemetry, no log upload, no update check**
-  ([ADR-010](https://github.com/initxy/noeta/blob/main/docs/adr/010-nothing-uploaded-by-default.md)).
+  ([ADR-010](https://github.com/sota-yang/noeta/blob/main/docs/adr/010-nothing-uploaded-by-default.md)).
   Only the model provider you configure is contacted.
 - **No sandbox for plugin code.** A plugin is Python in the worker's process; CPython cannot
   confine it. Isolation is offered where it is real: the exec env, MCP servers, command hooks.

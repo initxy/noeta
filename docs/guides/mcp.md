@@ -45,7 +45,7 @@ everything outside `[A-Za-z0-9_-]` with `_` (`noeta/plugins/mcp/settings.py` `al
 | `user` | `~/.noeta/settings.json` `mcpServers` | you, in every project |
 
 noeta never reads `~/.claude.json`, `.mcp.json` at a project's root, or anything under
-`.claude/` ([ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+`.claude/` ([ADR-004](https://github.com/sota-yang/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
 Copy a Claude Code entry into one of the files above; the format is the same.
 
 ### A project's servers need trust and consent
@@ -152,7 +152,7 @@ works in a deny or ask rule, never in an allow rule (`noeta/core/mcp_names.py`).
 
 ### Deferred loading
 
-MCP tools are deferred by default ([ADR-017](https://github.com/initxy/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)):
+MCP tools are deferred by default ([ADR-017](https://github.com/sota-yang/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)):
 the request names them, and the model calls `ToolSearch` to load the schemas it needs before it
 calls one. This keeps a server with fifty tools from costing fifty schemas on every request.
 To send schemas up front, set `"alwaysLoad": true` on the server, or let the server mark single

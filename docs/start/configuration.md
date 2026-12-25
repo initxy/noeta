@@ -203,7 +203,7 @@ same plugins and agents; which parts must be shared is in
 [Run it as a server](../guides/server.md).
 
 noeta never reads `~/.claude/`, `.claude/`, `CLAUDE.md`, `.mcp.json` or `CLAUDE_*` variables
-([ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
+([ADR-004](https://github.com/sota-yang/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)).
 To reuse Claude Code files, copy or link them into noeta's places; the formats are the same.
 
 ## Secrets: `{env:…}` and `{keyring:…}`

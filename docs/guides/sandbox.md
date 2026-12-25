@@ -107,7 +107,7 @@ confirmation step are covered, when missing, by an empty read-only placeholder f
 command's lifetime, so they cannot be created either. No directory above one can be renamed
 away. They are looked for up to three levels below the working directory too. The reasons and
 the rejected alternatives are in
-[ADR-008](https://github.com/initxy/noeta/blob/main/docs/adr/008-sandbox-protected-path-placeholders.md).
+[ADR-008](https://github.com/sota-yang/noeta/blob/main/docs/adr/008-sandbox-protected-path-placeholders.md).
 
 Consequences you will notice: `git init` fails in a directory that is not a repository, and
 nothing under `.noeta/` can be written by a command (the file tools may still change

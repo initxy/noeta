@@ -18,7 +18,7 @@ from noeta.toolkit.deltas import changed
 from noeta.toolkit.local_env import env_platform, is_local
 
 #: Where the PR footer points.
-PROJECT_URL = "https://github.com/initxy/noeta"
+PROJECT_URL = "https://github.com/sota-yang/noeta"
 
 
 def _shell() -> str:

@@ -98,9 +98,9 @@ noeta serve --no-worker --host 0.0.0.0 --allow-host api.internal   # 接口，�
 
 ## 访问令牌
 
-`noeta serve` 总是要求带 bearer 令牌（[ADR-009](https://github.com/initxy/noeta/blob/main/docs/adr/009-serve-requires-a-token.md)）：HTTP 接口创建的任务会以服务端的权限执行命令，而哪怕只监听本机回环地址，本机的其他进程和浏览器里的网页也都能访问到它。
+`noeta serve` 总是要求带 bearer 令牌（[ADR-009](https://github.com/sota-yang/noeta/blob/main/docs/adr/009-serve-requires-a-token.md)）：HTTP 接口创建的任务会以服务端的权限执行命令，而哪怕只监听本机回环地址，本机的其他进程和浏览器里的网页也都能访问到它。
 
-- 令牌取自 `NOETA_SERVER_TOKEN`；没设的话用 `~/.noeta/server-token`（只有属主可读）里存的那个，第一次启动时生成（[ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）。每次启动都会把它放进打印出来的地址的 `#token=` 片段里；`NOETA_SERVER_TOKEN` 不会写进这个文件。删掉文件再重启就换一个新令牌。
+- 令牌取自 `NOETA_SERVER_TOKEN`；没设的话用 `~/.noeta/server-token`（只有属主可读）里存的那个，第一次启动时生成（[ADR-034](https://github.com/sota-yang/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)）。每次启动都会把它放进打印出来的地址的 `#token=` 片段里；`NOETA_SERVER_TOKEN` 不会写进这个文件。删掉文件再重启就换一个新令牌。
 - 同一台机器上的客户端（`noeta --server`、`noeta acp --server`）先看 `NOETA_SERVER_TOKEN`，没有就读这个文件；在别的机器上就设 `NOETA_SERVER_TOKEN`。
 - 旧版 noeta 留下的、只存了令牌摘要的文件，下次启动时会换成一个新令牌。
 - `--no-token` 只能用在回环地址上，打印的地址里也就不带令牌。
@@ -153,7 +153,7 @@ allow_senders = ["U123"]
 url = "https://chat.example/hooks/{env:CHAT_HOOK_TOKEN}"
 ```
 
-这是官方插件市场里的 [`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge) 渠道（`noeta plugin add chat-bridge` 装上）：聊天应用把每条消息连同共享密钥发到 8788 端口的 `POST /chat`，每个聊天串对应一个任务，任务里的 `chat_reply` 插件把回答发回去。[`chat-approvals`](https://github.com/initxy/noeta-plugins/tree/main/chat-approvals) 在此基础上加了“允许 / 拒绝”按钮，用来审批任务正在等的工具调用（8789 端口）。
+这是官方插件市场里的 [`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge) 渠道（`noeta plugin add chat-bridge` 装上）：聊天应用把每条消息连同共享密钥发到 8788 端口的 `POST /chat`，每个聊天串对应一个任务，任务里的 `chat_reply` 插件把回答发回去。[`chat-approvals`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-approvals) 在此基础上加了“允许 / 拒绝”按钮，用来审批任务正在等的工具调用（8789 端口）。
 
 渠道跑多个副本时怎样保持正确：
 
@@ -171,4 +171,4 @@ url = "https://chat.example/hooks/{env:CHAT_HOOK_TOKEN}"
 
 ## 多方共用
 
-一个存储加一个服务端只服务一方：谁有令牌谁就能操作所有任务，工具以工人的操作系统用户身份运行（[ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，就给每一方单独的服务端和单独的数据库（或单独的机器）。`noeta` 命令总是用 `noeta` 这个 Postgres schema；宿主代码可以传 `PostgresStore(dsn, schema=…)`。也可以在宿主代码里用扩展点自己做隔离：每方单独的队列和工人池（`noeta worker --queue NAME`）、每个任务单独的执行环境（`Runtime(env_for=…)`，比如容器）、用 `Mcp(scope=…)` 分开 MCP 连接，再加一个 `Extension` 做关卡、限额和计费。
+一个存储加一个服务端只服务一方：谁有令牌谁就能操作所有任务，工具以工人的操作系统用户身份运行（[ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，就给每一方单独的服务端和单独的数据库（或单独的机器）。`noeta` 命令总是用 `noeta` 这个 Postgres schema；宿主代码可以传 `PostgresStore(dsn, schema=…)`。也可以在宿主代码里用扩展点自己做隔离：每方单独的队列和工人池（`noeta worker --queue NAME`）、每个任务单独的执行环境（`Runtime(env_for=…)`，比如容器）、用 `Mcp(scope=…)` 分开 MCP 连接，再加一个 `Extension` 做关卡、限额和计费。

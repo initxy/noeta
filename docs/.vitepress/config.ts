@@ -86,7 +86,7 @@ export default defineConfig({
   srcExclude: ['adr/**', 'specs/**', 'gc.md', 'releasing.md', 'reviewing.md', 'README.md'],
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/noeta/logo.svg' }],
-    ['meta', { property: 'og:image', content: 'https://initxy.github.io/noeta/og.png' }],
+    ['meta', { property: 'og:image', content: 'https://sota-yang.github.io/noeta/og.png' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // CommonMark drops **bold** whose delimiter sits between CJK punctuation and a character
@@ -96,7 +96,7 @@ export default defineConfig({
   vite: { build: { chunkSizeWarningLimit: 1000 } },
   themeConfig: {
     logo: '/logo.svg',
-    socialLinks: [{ icon: 'github', link: 'https://github.com/initxy/noeta' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/sota-yang/noeta' }],
     search: { provider: 'local' },
   },
   locales: {
@@ -106,7 +106,7 @@ export default defineConfig({
       themeConfig: {
         nav: nav(false),
         sidebar: sidebar(false),
-        editLink: { pattern: 'https://github.com/initxy/noeta/edit/main/docs/:path' },
+        editLink: { pattern: 'https://github.com/sota-yang/noeta/edit/main/docs/:path' },
       },
     },
     zh: {
@@ -119,7 +119,7 @@ export default defineConfig({
         outline: { label: '本页内容' },
         docFooter: { prev: '上一页', next: '下一页' },
         lastUpdated: { text: '最后更新' },
-        editLink: { pattern: 'https://github.com/initxy/noeta/edit/main/docs/:path', text: '在 GitHub 上编辑' },
+        editLink: { pattern: 'https://github.com/sota-yang/noeta/edit/main/docs/:path', text: '在 GitHub 上编辑' },
         returnToTopLabel: '回到顶部',
         sidebarMenuLabel: '目录',
         darkModeSwitchLabel: '外观',

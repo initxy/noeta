@@ -19,7 +19,7 @@ hero:
       link: /how-it-works/
     - theme: alt
       text: GitHub
-      link: https://github.com/initxy/noeta
+      link: https://github.com/sota-yang/noeta
 
 features:
   - title: Many workers, one store

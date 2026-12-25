@@ -125,5 +125,5 @@ Three more rules keep the kernel honest:
 - [Events reference](../reference/events.md): every event and its fields.
 
 The decisions behind all of this are recorded as ADRs in the repository
-([`docs/adr/`](https://github.com/initxy/noeta/blob/main/docs/adr/index.md)); the vocabulary is
-in [`CONTEXT.md`](https://github.com/initxy/noeta/blob/main/CONTEXT.md).
+([`docs/adr/`](https://github.com/sota-yang/noeta/blob/main/docs/adr/index.md)); the vocabulary is
+in [`CONTEXT.md`](https://github.com/sota-yang/noeta/blob/main/CONTEXT.md).

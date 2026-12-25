@@ -184,6 +184,6 @@ A plugin or tool calls the model with `view.complete` / `ctx.complete`: through 
 providers, retried like the turn's call, but not a step of the conversation. What such a call
 costs is recorded as a core `spent` record (with a purpose, such as `compaction`), so a task's
 cost and its USD budget count it. A call whose result decides later requests comes back through
-the inbox ([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)).
+the inbox ([ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)).
 
 The spending limits are on the [context page](./context.md#budgets).

@@ -18,8 +18,8 @@ Fixes land on `main` and ship in the next release; there are no backports.
 
 **Do not open a public issue for a vulnerability.** Report it through GitHub's private
 vulnerability reporting: the repository's
-[Security tab → Report a vulnerability](https://github.com/initxy/noeta/security/advisories/new).
-If you cannot use GitHub advisories, email `initxy0@gmail.com`.
+[Security tab → Report a vulnerability](https://github.com/sota-yang/noeta/security/advisories/new).
+If you cannot use GitHub advisories, email `sotayang0@gmail.com`.
 
 A useful report says what the issue is, the commit or version, a reproduction, and the impact
 you think it has. We aim to acknowledge within a few business days and keep you updated; please

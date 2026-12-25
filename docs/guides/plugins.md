@@ -83,7 +83,7 @@ task may run on another machine.
 
 To write the tool as a class instead, give it `name`, `description`, `input_schema`,
 `read_only`, `clearable` and `async def run(self, input, ctx) -> ToolOutput`
-(`noeta/core/tool.py`); [`examples/hello-plugin`](https://github.com/initxy/noeta/blob/main/examples/hello-plugin/src/noeta_hello/__init__.py)
+(`noeta/core/tool.py`); [`examples/hello-plugin`](https://github.com/sota-yang/noeta/blob/main/examples/hello-plugin/src/noeta_hello/__init__.py)
 does.
 
 To try a file kept elsewhere for one run: `noeta --plugin-dir ./word_count.py` (also with
@@ -154,7 +154,7 @@ need.
 | add skills | `SKILL.md` folders in `~/.noeta/skills`, `~/.agents/skills`, a project's `.noeta/skills` or `.agents/skills`, or a plugin's `skills/`; `*.md` files in `~/.noeta/commands` or a project's `.noeta/commands` | `noeta/plugins/skills` |
 | connect MCP servers | `.noeta/mcp.json`, settings `mcpServers`, a plugin's `.mcp.json` | `noeta/plugins/mcp` |
 | let a chat app or webhook in | a `Channel` (`run(client, stop)`), posting with `deliver()` | `noeta/core/channel.py` |
-| send replies back out | `on_event` in an `Extension` inside the task | [`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge) |
+| send replies back out | `on_event` in an `Extension` inside the task | [`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge) |
 | a new model API | a provider in the `noeta.providers` entry-point group; a `[providers.<name>]` table with `family = "<its name>"` runs it beside the others, routed by model id | `noeta/backends/providers`, `noeta/backends/providers/routing.py` |
 | run commands somewhere else (a container) | an exec env in `noeta.execenvs` | `noeta/backends/execenvs` |
 | store tasks elsewhere | a store in `noeta.stores`, checked by `noeta.testing.store_contract` | `noeta/backends/stores` |
@@ -165,7 +165,7 @@ need.
 | start a child task, or post to an inbox | `view.spawn`, `view.post` / `view.enqueue` | `noeta/core/extension.py` |
 | use another plugin's tool | `view.find_tool(name)` | `noeta/core/extension.py` |
 | call the model from a hook or a tool | `view.complete`, `ctx.complete` (retried, not a step) | `noeta/core/extension.py`, `noeta/core/tool.py` |
-| run model work in the background and use it later | start it from a hook, post the outcome as an `External`, record it in `on_event` ([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)); `TaskState.model_called_at` and `view.next_request` for work between turns (as `noeta/plugins/compaction` does) | `noeta/core/extension.py` |
+| run model work in the background and use it later | start it from a hook, post the outcome as an `External`, record it in `on_event` ([ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)); `TaskState.model_called_at` and `view.next_request` for work between turns (as `noeta/plugins/compaction` does) | `noeta/core/extension.py` |
 | show a running call's progress | `ctx.progress(text)`: live only, never recorded | `noeta/core/tool.py` |
 | survive a crash in the middle of a call | `Tool.recover` (by `ctx.idempotency_key`) or `flags = ToolFlags(retry_safe=True)`; `ctx.keep()` for work that lives in one process | `noeta/core/tool.py` |
 | offer a tool only when the model asks for it | `flags = ToolFlags(deferred=True)` (loaded through `ToolSearch`) | `noeta/plugins/tool_search` |
@@ -255,7 +255,7 @@ hello = "noeta_hello:Hello"
 ```
 
 The other groups work the same way: `noeta.channels`, `noeta.providers`, `noeta.execenvs`,
-`noeta.stores` and `noeta.frontends`. [`examples/hello-plugin`](https://github.com/initxy/noeta/tree/main/examples/hello-plugin)
+`noeta.stores` and `noeta.frontends`. [`examples/hello-plugin`](https://github.com/sota-yang/noeta/tree/main/examples/hello-plugin)
 is a complete one: a `Greet` tool, state folded from the log, a question to the person, a
 reminder with a notice, and a `/greet` command.
 
@@ -357,7 +357,7 @@ Running front ends pick up an install or a removal with `/reload-plugins`.
 
 A marketplace is Claude Code's `.claude-plugin/marketplace.json`; `noeta plugin add <name>`
 looks the name up in the marketplaces configured in `~/.noeta/marketplaces.json`. The
-official one, [`initxy/noeta-plugins`](https://github.com/initxy/noeta-plugins), is configured
+official one, [`sota-yang/noeta-plugins`](https://github.com/sota-yang/noeta-plugins), is configured
 until you remove it; it holds the optional plugins that are not part of noeta
 (`repetition_guard`, `chat-bridge`, `chat-approvals`).
 
@@ -507,8 +507,8 @@ shows another task's conversation, such as a sub-agent's. The built-in plugins' 
 with `react`, `react-dom`, `react/jsx-runtime`, `@initxy/noeta-web-sdk` and `@initxy/noeta-ui` left
 external (the page provides its own; `web/sdk/template` has the build script) and commit the
 built file: installing runs no build. Every `ctx` member, the slots and their mounts are in
-[`web/sdk`'s README](https://github.com/initxy/noeta/blob/main/web/sdk/README.md);
-[`examples/web-panel`](https://github.com/initxy/noeta/tree/main/examples/web-panel) is a
+[`web/sdk`'s README](https://github.com/sota-yang/noeta/blob/main/web/sdk/README.md);
+[`examples/web-panel`](https://github.com/sota-yang/noeta/tree/main/examples/web-panel) is a
 complete plugin with one. Where the page puts each slot and what it does with a web part are
 in [Web, desktop and editors](./front-ends.md#plugins-in-the-web-and-desktop-apps).
 
@@ -532,25 +532,25 @@ Who reads which record is held in one place, `noeta/toolkit/plugin_records.py`.
 
 Each is one file (hello-plugin a package, web-panel a directory), a short README and a test `make example` runs:
 
-- [`examples/run-tests`](https://github.com/initxy/noeta/tree/main/examples/run-tests) — a tool:
+- [`examples/run-tests`](https://github.com/sota-yang/noeta/tree/main/examples/run-tests) — a tool:
   runs the test command where the task's commands run, folds the last result from the log,
   reminds the model once after an edit. `[plugins.run_tests] command = "uv run pytest -q"`.
-- [`examples/house-style`](https://github.com/initxy/noeta/tree/main/examples/house-style) —
+- [`examples/house-style`](https://github.com/sota-yang/noeta/tree/main/examples/house-style) —
   prompt and reminder text: an output style captured when the task starts, so a resumed task
   sends identical bytes; joins every agent (`add_to = ("*",)`).
-- [`examples/hello-plugin`](https://github.com/initxy/noeta/tree/main/examples/hello-plugin) —
+- [`examples/hello-plugin`](https://github.com/sota-yang/noeta/tree/main/examples/hello-plugin) —
   the same kind of plugin as a package with an entry point.
-- [`examples/web-panel`](https://github.com/initxy/noeta/tree/main/examples/web-panel) — a
+- [`examples/web-panel`](https://github.com/sota-yang/noeta/tree/main/examples/web-panel) — a
   plugin directory with a web part: a status item, and a sidebar panel that calls its backend.
 
 The official marketplace's plugins are worked examples too, each a plugin directory with its
-tests: [`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge) (a
+tests: [`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge) (a
 channel: a chat thread becomes a task, requests carry a shared secret, senders are
 allowlisted, replies relayed from the task),
-[`chat-approvals`](https://github.com/initxy/noeta-plugins/tree/main/chat-approvals) (a second
+[`chat-approvals`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-approvals) (a second
 channel next to it: an approval the task waits on is posted to its thread, and the chat app's
 Allow or Deny press answers it) and
-[`repetition_guard`](https://github.com/initxy/noeta-plugins/tree/main/repetition_guard) (a
+[`repetition_guard`](https://github.com/sota-yang/noeta-plugins/tree/main/repetition_guard) (a
 `before_tool` gate).
 
 The built-in plugins are listed with their settings in [Built-in plugins](../reference/plugins.md).

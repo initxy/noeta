@@ -107,7 +107,7 @@ worker dying is safe:
 
 | Local to one process | What happens when the task moves or the worker dies |
 |---|---|
-| A background `Bash` job and its output | The task keeps its claim on that worker while the job runs (`ToolContext.keep`, [ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)): the row says waiting, the worker renews the lease and takes the task's inbox itself. If the worker dies, the lease runs out and the next claimer tells the model the job is lost. |
+| A background `Bash` job and its output | The task keeps its claim on that worker while the job runs (`ToolContext.keep`, [ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)): the row says waiting, the worker renews the lease and takes the task's inbox itself. If the worker dies, the lease runs out and the next claimer tells the model the job is lost. |
 | A parked MCP call, MCP connections | Connections are pooled per process and opened again where needed; a call that must wait on its connection keeps the claim the same way. |
 | Live model text | Best effort, as above; the recorded reply is what counts. |
 | Images people paste | Kept in `~/.noeta/image-cache` (local exec env) or a per-user temp directory; a worker that takes the task over writes them again from the conversation and names the new place. |
@@ -145,6 +145,6 @@ A worker that dies leaves nothing behind that another cannot pick up:
   another queue (`view.spawn(queue=...)`), for example to run on machines with a GPU.
 - **One party per store.** A store and a server serve one party: whoever holds the token drives
   every task, and tools run as the worker's OS user
-  ([ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
+  ([ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)). To
   serve parties that must not see each other, give each its own server and store schema, or its own
   machines.

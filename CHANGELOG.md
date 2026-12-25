@@ -8,6 +8,13 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+### Changed
+
+- **The project moved to `github.com/sota-yang`** (the same account under a new name): the official
+  plugin marketplace, the footer of a pull request, the fetch user agent and every link name the
+  new address, and the docs are at `https://sota-yang.github.io/noeta/`. The npm packages stay
+  under `@initxy`.
+
 ## [1.2.7] - 2026-12-24
 
 Plan mode and the other modes stop less on commands that only read, a sandbox can make the working
@@ -498,7 +505,7 @@ install from marketplaces, the official one configured by default.
 - **Marketplaces you configure once.** `noeta plugin marketplace add|list|remove` keeps a list
   in `~/.noeta/marketplaces.json`: a path, `<git-url>@<commit>`, or a git URL read at its
   default branch (the listing is data; each entry still installs only the commit it pins). The
-  official marketplace, `noeta-plugins` (`https://github.com/initxy/noeta-plugins`), is
+  official marketplace, `noeta-plugins` (`https://github.com/sota-yang/noeta-plugins`), is
   configured until removed. `noeta plugin add <name>` installs a plugin a configured
   marketplace lists; `--marketplace` also takes a configured marketplace's name. An entry may
   carry a `noeta` object (`ui_api`, `parts`). `noeta.cli.plugin_command.market_entries()` lists
@@ -517,7 +524,7 @@ install from marketplaces, the official one configured by default.
   workflow runs, findings, and the Settings tab's memory, MCP and hooks sections. Switching one
   off for a session takes its view away; a tool no plugin shows gets a plain card.
 - **`repetition_guard`, `examples/chat-bridge` and `examples/chat-approvals` moved to the
-  official marketplace** (`initxy/noeta-plugins`). A `config.toml` that sets
+  official marketplace** (`sota-yang/noeta-plugins`). A `config.toml` that sets
   `[plugins.repetition_guard]` or adds it to an agent now starts with a notice naming
   `noeta plugin add repetition_guard`; installed, the guard joins every agent with its arguments
   from that table, as before. A copied `chat_bridge.py` / `chat_approvals.py` keeps working.
@@ -582,7 +589,7 @@ Open-source readiness: a restart limit for tasks that keep killing their worker,
   `ripgrep`, `bubblewrap` and `tini`, as a non-root user; `deploy/compose.yaml` runs Postgres,
   `noeta serve --no-worker` with a bearer token, and three workers sharing the workspace and
   noeta's home at the same paths. New page:
-  [Deploy with Docker](https://initxy.github.io/noeta/guides/docker), with what the sandbox
+  [Deploy with Docker](https://sota-yang.github.io/noeta/guides/docker), with what the sandbox
   needs inside a container. CI builds the image (never pushed) and checks the compose file.
 
 ### Changed
@@ -2413,7 +2420,7 @@ Third-party `Store` implementations must add these; `noeta.testing.store_contrac
   bind checks no `Host`, which SECURITY.md now says (it claimed unexpected `Host` headers
   were always refused).
 - A command missing an optional extra names the install from this repository
-  (`pip install 'noeta[server] @ git+https://github.com/initxy/noeta'`, and the same for
+  (`pip install 'noeta[server] @ git+https://github.com/sota-yang/noeta'`, and the same for
   `uv tool install --reinstall`). Before, it named `noeta[server]` on PyPI, where noeta 1.0
   is not published and the name may install someone else's package.
 - A started workflow's script is kept in its task's own spill directory

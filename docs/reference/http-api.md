@@ -47,7 +47,7 @@ is `400` with the reason. Every error body is JSON `{"error": …}`; a path not 
 is a plain `404` (unless the server serves the web app's files, below).
 
 The token is `NOETA_SERVER_TOKEN`, else the one in the server's `~/.noeta/server-token`
-(owner only), made on its first start ([ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)); every start prints the address to
+(owner only), made on its first start ([ADR-034](https://github.com/sota-yang/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)); every start prints the address to
 open with it as `#token=…`.
 Host code that builds the app itself calls `noeta.host.http.create_app(client, token=…)` or
 `token_sha256=…`; `auth=False` is the only way to serve without one.

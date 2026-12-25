@@ -203,7 +203,7 @@ a job ends, the model gets a `<task-notification>` with its exit code and output
 opens a turn if the task is idle.
 
 A job is different from a sub-agent: it is a process on **one machine**. So
-(`noeta/plugins/shell/jobs.py`, [ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)):
+(`noeta/plugins/shell/jobs.py`, [ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)):
 
 - While a job runs, its task **keeps its claim** (`ToolContext.keep`). The task row says
   `waiting`, but the worker goes on renewing the lease and watching the inbox, so no other

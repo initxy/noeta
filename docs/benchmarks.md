@@ -3,7 +3,7 @@
 How noeta 1.0 compares with Claude Code on public coding benchmarks: what was run, the
 results, what they do not show, and how to run them again. The full record (every run,
 retries, the adapter, the Docker setup) is
-[`bench/README.md`](https://github.com/initxy/noeta/blob/main/bench/README.md).
+[`bench/README.md`](https://github.com/sota-yang/noeta/blob/main/bench/README.md).
 
 ## Headline
 
@@ -186,4 +186,4 @@ model id the catalog does not know needs a models file
 (`NOETA_MODELS_CONFIG`, or `NOETA_MODEL_CONTEXT_WINDOW` and `NOETA_MODEL_MAX_OUTPUT_TOKENS`
 for the adapter to write one), or it runs at 128K / 16K. Restricted networks, Docker cleanup,
 gateway concurrency and pinning a SWE-bench subset are covered in
-[`bench/README.md`](https://github.com/initxy/noeta/blob/main/bench/README.md).
+[`bench/README.md`](https://github.com/sota-yang/noeta/blob/main/bench/README.md).

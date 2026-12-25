@@ -2,7 +2,7 @@
 
 这一页在一台 Docker 主机上把 noeta 跑成一个小集群：一个 Postgres，一个提供 HTTP 接口的
 `noeta serve`，再加几个分着跑任务的 `noeta worker` 容器。用到的文件都在
-[`deploy/`](https://github.com/initxy/noeta/tree/main/deploy) 里。每条命令、每个参数是干什么的，
+[`deploy/`](https://github.com/sota-yang/noeta/tree/main/deploy) 里。每条命令、每个参数是干什么的，
 以及怎样把同一套部署铺到多台机器上，见[作为服务端运行](./server.md)。
 
 ## `deploy/` 里有什么

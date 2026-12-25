@@ -41,7 +41,7 @@ retry, never a double write. The fence is the epoch. A worker that froze (a long
 `SIGSTOP`, a network partition) and wakes up after another worker has claimed the task holds an
 old epoch; its first append is refused, and it stops. "One writer" is a property the store
 enforces, not a convention a frozen process could break
-([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
+([ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
 
 How each store makes these checks race-free:
 
@@ -191,7 +191,7 @@ differently, gate differently, or miss a tool the model was promised. It writes 
 its lease run out, so a worker that has the plugin can claim the task (a rolling install). After
 `LOAD_ATTEMPTS` (3) such claims in a row on one worker with the log unchanged, it ends the task
 `failed` with `plugin_missing`, naming the plugins, rather than leaving it to bounce forever
-([ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
+([ADR-023](https://github.com/sota-yang/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)).
 
 A plugin that *changed* (a new version, other arguments) is recorded again and the task runs on
 with it from its next turn; the change is visible in the log, never silent. Reloading plugins on

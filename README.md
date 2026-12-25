@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/initxy/noeta/main/docs/assets/logo/noeta-logo-dark.svg">
-    <img alt="noeta" src="https://raw.githubusercontent.com/initxy/noeta/main/docs/assets/logo/noeta-logo-light.svg" height="88">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sota-yang/noeta/main/docs/assets/logo/noeta-logo-dark.svg">
+    <img alt="noeta" src="https://raw.githubusercontent.com/sota-yang/noeta/main/docs/assets/logo/noeta-logo-light.svg" height="88">
   </picture>
 </p>
 
@@ -14,17 +14,17 @@
 <p align="center">
   <a href="https://pypi.org/project/noeta/"><img alt="PyPI" src="https://img.shields.io/pypi/v/noeta?color=10b981"></a>
   <a href="https://pypi.org/project/noeta/"><img alt="Python" src="https://img.shields.io/pypi/pyversions/noeta"></a>
-  <a href="https://github.com/initxy/noeta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/initxy/noeta/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/initxy/noeta/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
-  <a href="https://initxy.github.io/noeta/"><img alt="Docs" src="https://img.shields.io/badge/docs-initxy.github.io%2Fnoeta-8b5cf6"></a>
+  <a href="https://github.com/sota-yang/noeta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sota-yang/noeta/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/sota-yang/noeta/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="https://sota-yang.github.io/noeta/"><img alt="Docs" src="https://img.shields.io/badge/docs-sota-yang.github.io%2Fnoeta-8b5cf6"></a>
 </p>
 
 <p align="center">
-  <a href="https://initxy.github.io/noeta/">Docs</a> ·
-  <a href="https://initxy.github.io/noeta/start/quickstart">Quickstart</a> ·
-  <a href="https://initxy.github.io/noeta/how-it-works/">How it works</a> ·
-  <a href="https://github.com/initxy/noeta/blob/main/docs/benchmarks.md">Benchmarks</a> ·
-  <a href="https://github.com/initxy/noeta/blob/main/README.zh-CN.md">中文</a>
+  <a href="https://sota-yang.github.io/noeta/">Docs</a> ·
+  <a href="https://sota-yang.github.io/noeta/start/quickstart">Quickstart</a> ·
+  <a href="https://sota-yang.github.io/noeta/how-it-works/">How it works</a> ·
+  <a href="https://github.com/sota-yang/noeta/blob/main/docs/benchmarks.md">Benchmarks</a> ·
+  <a href="https://github.com/sota-yang/noeta/blob/main/README.zh-CN.md">中文</a>
 </p>
 
 ---
@@ -38,7 +38,7 @@ that waits for a person holds no process at all. It also runs on one laptop with
 terminal or embedded in Python.
 
 <p align="center">
-  <img alt="noeta's terminal UI fixing a failing test" src="https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/transcript.svg" width="760">
+  <img alt="noeta's terminal UI fixing a failing test" src="https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/transcript.svg" width="760">
 </p>
 
 ## Why noeta
@@ -82,7 +82,7 @@ model; same tasks, same limits, same machine:
 
 On par or slightly ahead: the difference is about 1.5 standard errors, not significant, and a
 single run moves by about ±5 points. Every run, the retries and the tasks with leaked answers
-are in [the full benchmark report](https://github.com/initxy/noeta/blob/main/docs/benchmarks.md).
+are in [the full benchmark report](https://github.com/sota-yang/noeta/blob/main/docs/benchmarks.md).
 
 ## Quickstart
 
@@ -109,7 +109,7 @@ export NOETA_MODEL=deepseek-flash NOETA_API_KEY=...
 For `openai_compat` the base URL ends in `/v1`; for `anthropic` it is the host only; for
 `openai_responses` it is the whole `…/v1/responses` URL. The same settings are flags
 (`--model`, `--provider`, `--base-url`) or keys in `~/.noeta/config.toml`. More in
-[Models and providers](https://initxy.github.io/noeta/guides/models).
+[Models and providers](https://sota-yang.github.io/noeta/guides/models).
 
 </details>
 
@@ -152,10 +152,10 @@ noeta --server http://api.internal:8642   # the terminal UI against it
 ```
 
 A worker that dies leaves nothing behind: another claims its tasks where their logs stop.
-See [Run it as a server](https://initxy.github.io/noeta/guides/server). To try it on one
-Docker host, [`deploy/`](https://github.com/initxy/noeta/tree/main/deploy) has a Dockerfile and
+See [Run it as a server](https://sota-yang.github.io/noeta/guides/server). To try it on one
+Docker host, [`deploy/`](https://github.com/sota-yang/noeta/tree/main/deploy) has a Dockerfile and
 a compose file with Postgres, `noeta serve` and three workers:
-[Deploy with Docker](https://initxy.github.io/noeta/guides/docker).
+[Deploy with Docker](https://sota-yang.github.io/noeta/guides/docker).
 
 ## Embed it in Python
 
@@ -180,15 +180,15 @@ asyncio.run(main())
 
 `noeta.LocalApp` puts a store, a worker and a client in one process; `noeta.connect(url)` gives
 a client for a store URL or a `noeta serve` server. See
-[Embedding](https://initxy.github.io/noeta/start/embedding).
+[Embedding](https://sota-yang.github.io/noeta/start/embedding).
 
 ## Extend it
 
 Write a plugin in Python and ship it as an entry point, or drop a single file into
 `~/.noeta/plugins/`. Agents are markdown files in Claude Code's format, prompts have names you
 can override, and Claude Code plugin directories load as they are.
-[Write a plugin](https://initxy.github.io/noeta/guides/plugins) ·
-[Compared with Claude Code, pi and DeepSeek Harness](https://initxy.github.io/noeta/operations/comparison)
+[Write a plugin](https://sota-yang.github.io/noeta/guides/plugins) ·
+[Compared with Claude Code, pi and DeepSeek Harness](https://sota-yang.github.io/noeta/operations/comparison)
 
 ## How it works
 
@@ -206,15 +206,15 @@ can override, and Claude Code plugin directories load as they are.
 A worker claims a task, replays its log into state, makes one model call, runs the tools and
 appends what happened. Every write names the position it expects and the claim it holds, so a
 frozen worker that lost its claim can never write again.
-[How it works](https://initxy.github.io/noeta/how-it-works/) explains every part and why.
+[How it works](https://sota-yang.github.io/noeta/how-it-works/) explains every part and why.
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with [CONTRIBUTING.md](https://github.com/initxy/noeta/blob/main/CONTRIBUTING.md); the
-vocabulary is in [CONTEXT.md](https://github.com/initxy/noeta/blob/main/CONTEXT.md) and the design decisions in
-[docs/adr/](https://github.com/initxy/noeta/blob/main/docs/adr/index.md). Security reports: [SECURITY.md](https://github.com/initxy/noeta/blob/main/SECURITY.md). Changes:
-[CHANGELOG.md](https://github.com/initxy/noeta/blob/main/CHANGELOG.md).
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](https://github.com/sota-yang/noeta/blob/main/CONTRIBUTING.md); the
+vocabulary is in [CONTEXT.md](https://github.com/sota-yang/noeta/blob/main/CONTEXT.md) and the design decisions in
+[docs/adr/](https://github.com/sota-yang/noeta/blob/main/docs/adr/index.md). Security reports: [SECURITY.md](https://github.com/sota-yang/noeta/blob/main/SECURITY.md). Changes:
+[CHANGELOG.md](https://github.com/sota-yang/noeta/blob/main/CHANGELOG.md).
 
 ## License
 
-[Apache-2.0](https://github.com/initxy/noeta/blob/main/LICENSE)
+[Apache-2.0](https://github.com/sota-yang/noeta/blob/main/LICENSE)

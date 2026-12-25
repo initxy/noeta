@@ -125,13 +125,13 @@ describe("PluginsDialog", () => {
   });
 
   it("installs from Discover only after showing source, commit and parts, and explains a 403", async () => {
-    const entry: MarketEntry = { marketplace: "official", name: "lint", description: "Lints", version: "1.0", source: "github:initxy/noeta-plugins", commit: "abc1234", parts: ["backend", "web"], ui_api: 1, installed: false };
+    const entry: MarketEntry = { marketplace: "official", name: "lint", description: "Lints", version: "1.0", source: "github:sota-yang/noeta-plugins", commit: "abc1234", parts: ["backend", "web"], ui_api: 1, installed: false };
     const installPlugin = vi.fn().mockRejectedValueOnce(new ApiError(403, "this server does not install")).mockResolvedValueOnce(info({ name: "lint" }));
     dialog({ market: vi.fn().mockResolvedValue({ entries: [entry], notices: [] }), installPlugin }, []);
     await userEvent.click(screen.getByRole("tab", { name: "Discover" }));
     await userEvent.click(await screen.findByRole("button", { name: "Install…" }));
     const confirm = screen.getByRole("dialog", { name: "Install lint" });
-    expect(confirm).toHaveTextContent("github:initxy/noeta-plugins");
+    expect(confirm).toHaveTextContent("github:sota-yang/noeta-plugins");
     expect(confirm).toHaveTextContent("abc1234");
     expect(confirm).toHaveTextContent("backend, web");
     expect(installPlugin).not.toHaveBeenCalled();

@@ -6,7 +6,7 @@
 
 一个能力插件就是 `Extension`（`noeta/core/extension.py`）的一个子类。所有方法都是可选的：只加一个工具的插件只实现 `tools`，只管放行与拦截的插件只实现 `before_tool`。provider、执行环境、存储和渠道（channel）属于后端，各有自己的小接口，不算插件。
 
-为什么只要一个接口（[ADR-002](https://github.com/initxy/noeta/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)）：
+为什么只要一个接口（[ADR-002](https://github.com/sota-yang/noeta/blob/main/docs/adr/002-one-extension-interface-and-entry-points.md)）：
 
 - **第三方插件能做的和内置插件一样多。** 27 个内置插件和外部包一样注册，这本身就证明接口够用。如果每种功能一个接口（工具一个、钩子一个、提示词一个），约定就多了，各自的能力也不均衡。
 - **内核不带任何能力。** 要改内核，得有一个插件做不到的理由。
@@ -60,11 +60,11 @@
 - **为什么这样做。** 状态自动就是持久的、在每台机器上都一样：哪个工人认领了任务，就折叠同样的记录；[快照](./event-log.md)里也存着各插件的状态。插件要是把状态放在内存里，崩溃就丢，不同工人之间也会不一致。
 - **`message=`。** 一条记录可以带一条消息，这条消息会进对话（项目说明、通知、提醒都是这样进去的）。
 - **`folds = ("other",)`。** 插件也可以折叠别的名字下的记录，用于前端按固定名字去读的记录（计划模式的开关就记在 `permissions` 名下）。
-- **删除用户消息时。** 被拦下的提问被删掉时，每个插件的 reduce 都会收到 `records.ERASED_KIND` 和被删的 seq，插件可以把为这些消息记过的东西撤回（[ADR-026](https://github.com/initxy/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
+- **删除用户消息时。** 被拦下的提问被删掉时，每个插件的 reduce 都会收到 `records.ERASED_KIND` 和被删的 seq，插件可以把为这些消息记过的东西撤回（[ADR-026](https://github.com/sota-yang/noeta/blob/main/docs/adr/026-a-blocked-prompt-is-erased-by-a-core-record.md)）。
 - **接着跑的任务。** `continue_state` 决定分叉或恢复的子代理从什么状态开始；属于来源任务那次运行的东西（它的计时器、正在跑的后台任务）留在来源任务里。
 - **内核自己也一样。** 内核的条目同样是 `ExtensionRecorded`，`extension="core"`，每种 kind 一个带类型的内容（`noeta/core/records.py`）。
 
-在后台调用模型的插件只记一个任务编号，结果经任务的收件箱回来，再由 `on_event` 记下（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)；压缩插件的[提前在后台写摘要](./context.md#writing-the-summary-ahead)就是例子）。
+在后台调用模型的插件只记一个任务编号，结果经任务的收件箱回来，再由 `on_event` 记下（[ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)；压缩插件的[提前在后台写摘要](./context.md#writing-the-summary-ahead)就是例子）。
 
 ## 插件怎么被找到
 
@@ -93,7 +93,7 @@
 
 ## 前端部分
 
-插件还带着前端要显示的那部分，所以一个开关就能把它的工具和界面一起拿掉（[ADR-033](https://github.com/initxy/noeta/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)）：
+插件还带着前端要显示的那部分，所以一个开关就能把它的工具和界面一起拿掉（[ADR-033](https://github.com/sota-yang/noeta/blob/main/docs/adr/033-one-plugin-carries-its-front-end-parts-and-is-switched-per-task.md)）：
 
 - **界面数据**（`Extension.ui`）和提醒一样，从折叠出来的状态算出来。每个前端都画它，终端界面也一样，前端里不用跑插件的任何代码。
 - **网页部分**是一个构建好的模块，网页版和桌面版运行时从服务器上导入。React 和 noeta 的网页 SDK 由页面通过 import map 提供，所有插件和页面共用同一份，插件自己不用声明依赖宿主的哪些包。

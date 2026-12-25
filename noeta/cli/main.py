@@ -216,7 +216,7 @@ def _plugins(cwd: str) -> None:
         print(notice, file=sys.stderr)
 
 
-QUICKSTART_URL = "https://initxy.github.io/noeta/start/quickstart"
+QUICKSTART_URL = "https://sota-yang.github.io/noeta/start/quickstart"
 #: What a start with no model says: a model and a key for its provider.
 NO_MODEL = (
     "noeta: no model configured. noeta needs a model and an API key for its provider:\n"

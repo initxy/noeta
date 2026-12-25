@@ -15,7 +15,7 @@ uv tool install 'noeta[tui]'      # or: pip install 'noeta[tui]'
 From a checkout instead:
 
 ```bash
-git clone https://github.com/initxy/noeta && cd noeta
+git clone https://github.com/sota-yang/noeta && cd noeta
 uv tool install '.[tui]'
 ```
 

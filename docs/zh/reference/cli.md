@@ -262,7 +262,7 @@ Code 插件目录（带版本号）。加载失败的插件文件打印到 stder
 | `noeta plugin marketplace list` | 列出每个市场和它里面的插件（版本、固定的提交、装没装）；读不出来的市场在 stderr 上说明 |
 | `noeta plugin marketplace remove NAME` | 删掉一个市场（从它装的插件留着） |
 
-插件市场的列表存在 `~/.noeta/marketplaces.json`；这个文件还不存在时，只有官方市场 `noeta-plugins`（`https://github.com/initxy/noeta-plugins`）。`userConfig` 的值存在 `~/.noeta/settings.json` 的 `pluginConfigs` 里，敏感的存进系统钥匙串。详见
+插件市场的列表存在 `~/.noeta/marketplaces.json`；这个文件还不存在时，只有官方市场 `noeta-plugins`（`https://github.com/sota-yang/noeta-plugins`）。`userConfig` 的值存在 `~/.noeta/settings.json` 的 `pluginConfigs` 里，敏感的存进系统钥匙串。详见
 [写一个插件](../guides/plugins.md)。
 
 ## `noeta mcp`

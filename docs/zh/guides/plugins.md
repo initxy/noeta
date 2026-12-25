@@ -60,7 +60,7 @@ class WordCount(Extension):
 
 命令通过 `ctx.env` 跑，也就是任务的执行环境：本机、沙箱或容器，任务的命令在哪跑它就在哪跑（见[命令在哪里执行](./sandbox.md)）。凡是涉及任务文件的事，不要在工人进程里直接 `subprocess`：任务的下一步可能在另一台机器上跑。
 
-想把工具写成类，给它 `name`、`description`、`input_schema`、`read_only`、`clearable` 和 `async def run(self, input, ctx) -> ToolOutput`（`noeta/core/tool.py`）即可，[`examples/hello-plugin`](https://github.com/initxy/noeta/blob/main/examples/hello-plugin/src/noeta_hello/__init__.py) 就是这么写的。
+想把工具写成类，给它 `name`、`description`、`input_schema`、`read_only`、`clearable` 和 `async def run(self, input, ctx) -> ToolOutput`（`noeta/core/tool.py`）即可，[`examples/hello-plugin`](https://github.com/sota-yang/noeta/blob/main/examples/hello-plugin/src/noeta_hello/__init__.py) 就是这么写的。
 
 放在别处的文件，只想试一次：`noeta --plugin-dir ./word_count.py`（`-p` 打印模式下也能用；也可以给一个插件目录或 Claude Code 插件，参数可以重复）。它只加载进当前进程，所以和 `--server` 一起用会被拒绝。没加入任何代理的插件文件会有一条提示，告诉你去设 `add_to` 或 `add_plugins`。
 
@@ -116,7 +116,7 @@ plugins:
 | 加技能 | `~/.noeta/skills`、`~/.agents/skills`、项目的 `.noeta/skills` 或 `.agents/skills`、插件的 `skills/` 下的 `SKILL.md` 目录；`~/.noeta/commands` 或项目 `.noeta/commands` 下的 `*.md` | `noeta/plugins/skills` |
 | 接 MCP 服务器 | `.noeta/mcp.json`、settings 的 `mcpServers`、插件的 `.mcp.json` | `noeta/plugins/mcp` |
 | 让聊天软件或 webhook 进来 | 一个渠道 `Channel`（`run(client, stop)`），用 `deliver()` 投递 | `noeta/core/channel.py` |
-| 把回复送出去 | 任务里某个 `Extension` 的 `on_event` | [`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge) |
+| 把回复送出去 | 任务里某个 `Extension` 的 `on_event` | [`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge) |
 | 接一种新的模型 API | `noeta.providers` 组里的一个 provider；写一个 `family = "<它的名字>"` 的 `[providers.<name>]` 表，就能和其他 provider 并存、按模型 id 分流 | `noeta/backends/providers`、`noeta/backends/providers/routing.py` |
 | 让命令在别处跑（容器） | `noeta.execenvs` 组里的一个执行环境 | `noeta/backends/execenvs` |
 | 把任务存到别处 | `noeta.stores` 组里的一个存储，用 `noeta.testing.store_contract` 检查 | `noeta/backends/stores` |
@@ -127,7 +127,7 @@ plugins:
 | 起一个子任务，或往收件箱投消息 | `view.spawn`、`view.post` / `view.enqueue` | `noeta/core/extension.py` |
 | 用别的插件的工具 | `view.find_tool(name)` | `noeta/core/extension.py` |
 | 在 hook 或工具里调模型 | `view.complete`、`ctx.complete`（会重试，不算一步） | `noeta/core/extension.py`、`noeta/core/tool.py` |
-| 在后台让模型干活、稍后再用结果 | 从 hook 里启动，结果作为 `External` 投回收件箱，在 `on_event` 里记下（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）；两轮之间的活用 `TaskState.model_called_at` 和 `view.next_request`（`noeta/plugins/compaction` 就是这么做的） | `noeta/core/extension.py` |
+| 在后台让模型干活、稍后再用结果 | 从 hook 里启动，结果作为 `External` 投回收件箱，在 `on_event` 里记下（[ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）；两轮之间的活用 `TaskState.model_called_at` 和 `view.next_request`（`noeta/plugins/compaction` 就是这么做的） | `noeta/core/extension.py` |
 | 显示调用进度 | `ctx.progress(text)`：只实时显示，不记日志 | `noeta/core/tool.py` |
 | 调用到一半进程崩了也能收拾 | `Tool.recover`（按 `ctx.idempotency_key` 查结果）或 `flags = ToolFlags(retry_safe=True)`；只活在一个进程里的东西用 `ctx.keep()` | `noeta/core/tool.py` |
 | 工具等模型要用时才发给它 | `flags = ToolFlags(deferred=True)`（经 `ToolSearch` 加载） | `noeta/plugins/tool_search` |
@@ -197,7 +197,7 @@ hook 漏出来的异常，执行器怎么处理（`noeta/core/runner/task.py` �
 hello = "noeta_hello:Hello"
 ```
 
-其他几组用法相同：`noeta.channels`、`noeta.providers`、`noeta.execenvs`、`noeta.stores`、`noeta.frontends`。[`examples/hello-plugin`](https://github.com/initxy/noeta/tree/main/examples/hello-plugin) 是一个完整的例子：一个 `Greet` 工具、从日志算出来的状态、一个问用户的问题、一条带通知的提醒、一个 `/greet` 命令。
+其他几组用法相同：`noeta.channels`、`noeta.providers`、`noeta.execenvs`、`noeta.stores`、`noeta.frontends`。[`examples/hello-plugin`](https://github.com/sota-yang/noeta/tree/main/examples/hello-plugin) 是一个完整的例子：一个 `Greet` 工具、从日志算出来的状态、一个问用户的问题、一条带通知的提醒、一个 `/greet` 命令。
 
 装好的包和插件文件同名时，包优先；包的 `add_to` 会被忽略：装一个依赖，不会悄悄改变你的代理。想让它在哪里生效就在哪里点名，代理文件里写 `- hello: {greeting: Hi}`，或 `config.toml` 里写 `[agents.main] add_plugins = ["hello"]`。
 
@@ -259,7 +259,7 @@ noeta plugin remove your-plugin
 
 ### 插件市场
 
-插件市场就是 Claude Code 的 `.claude-plugin/marketplace.json`。`noeta plugin add <名字>` 会去 `~/.noeta/marketplaces.json` 里配好的市场挨个找这个名字。官方市场 [`initxy/noeta-plugins`](https://github.com/initxy/noeta-plugins) 默认就配着，不想要可以删掉；不属于 noeta 本体的可选插件都在那里（`repetition_guard`、`chat-bridge`、`chat-approvals`）。
+插件市场就是 Claude Code 的 `.claude-plugin/marketplace.json`。`noeta plugin add <名字>` 会去 `~/.noeta/marketplaces.json` 里配好的市场挨个找这个名字。官方市场 [`sota-yang/noeta-plugins`](https://github.com/sota-yang/noeta-plugins) 默认就配着，不想要可以删掉；不属于 noeta 本体的可选插件都在那里（`repetition_guard`、`chat-bridge`、`chat-approvals`）。
 
 ```sh
 noeta plugin marketplace add ./team-marketplace                  # 本地目录
@@ -359,7 +359,7 @@ export function activate(ctx: PluginContext) {
 }
 ```
 
-`ctx.call(name, args)` 调到插件自己后端的 `Extension.ui_call`；`ctx.client` 操作当前打开的会话对应的任务，`ctx.records(kind)` 和 `ctx.allRecords()` 读插件自己的记录（组件里用 `useRecords`/`useAllRecords`，记录有新的就跟着刷新），`<ctx.Transcript taskId=…/>` 显示另一个任务的对话，比如某个子代理的。内置插件自己的界面（noeta 仓库里的 `web/src/plugins/<name>/`）也是这样写的。构建成一个 ES 模块，`react`、`react-dom`、`react/jsx-runtime`、`@initxy/noeta-web-sdk`、`@initxy/noeta-ui` 不打进包里（页面自己提供，用的是页面那一份；构建脚本见 `web/sdk/template`），并把构建产物提交进仓库：安装插件时不会跑任何构建。`ctx` 的每个成员、所有位置和挂载方式见 [`web/sdk` 的 README](https://github.com/initxy/noeta/blob/main/web/sdk/README.md)；[`examples/web-panel`](https://github.com/initxy/noeta/tree/main/examples/web-panel) 是一个带网页部分的完整插件。每个位置在页面上的哪里、页面拿到网页部分后怎么处理，见[网页、桌面与编辑器](./front-ends.md#网页版和桌面版里的插件)。
+`ctx.call(name, args)` 调到插件自己后端的 `Extension.ui_call`；`ctx.client` 操作当前打开的会话对应的任务，`ctx.records(kind)` 和 `ctx.allRecords()` 读插件自己的记录（组件里用 `useRecords`/`useAllRecords`，记录有新的就跟着刷新），`<ctx.Transcript taskId=…/>` 显示另一个任务的对话，比如某个子代理的。内置插件自己的界面（noeta 仓库里的 `web/src/plugins/<name>/`）也是这样写的。构建成一个 ES 模块，`react`、`react-dom`、`react/jsx-runtime`、`@initxy/noeta-web-sdk`、`@initxy/noeta-ui` 不打进包里（页面自己提供，用的是页面那一份；构建脚本见 `web/sdk/template`），并把构建产物提交进仓库：安装插件时不会跑任何构建。`ctx` 的每个成员、所有位置和挂载方式见 [`web/sdk` 的 README](https://github.com/sota-yang/noeta/blob/main/web/sdk/README.md)；[`examples/web-panel`](https://github.com/sota-yang/noeta/tree/main/examples/web-panel) 是一个带网页部分的完整插件。每个位置在页面上的哪里、页面拿到网页部分后怎么处理，见[网页、桌面与编辑器](./front-ends.md#网页版和桌面版里的插件)。
 
 ## 替换内置插件
 
@@ -371,11 +371,11 @@ export function activate(ctx: PluginContext) {
 
 每个都是一个文件（hello-plugin 是一个包，web-panel 是一个目录）、一份简短 README，外加一个 `make example` 会跑的测试：
 
-- [`examples/run-tests`](https://github.com/initxy/noeta/tree/main/examples/run-tests)：一个工具。在任务跑命令的地方执行测试命令，从日志里算出上次结果，改过文件后提醒模型一次。配置 `[plugins.run_tests] command = "uv run pytest -q"`。
-- [`examples/house-style`](https://github.com/initxy/noeta/tree/main/examples/house-style)：提示词和提醒。任务开始时抓一次输出风格，任务恢复后发的字节不变；加入所有代理（`add_to = ("*",)`）。
-- [`examples/hello-plugin`](https://github.com/initxy/noeta/tree/main/examples/hello-plugin)：同类插件的 Python 包版本，带 entry point。
-- [`examples/web-panel`](https://github.com/initxy/noeta/tree/main/examples/web-panel)：带网页部分的插件目录。一个状态项，外加侧栏里一块会调用自己后端的面板。
+- [`examples/run-tests`](https://github.com/sota-yang/noeta/tree/main/examples/run-tests)：一个工具。在任务跑命令的地方执行测试命令，从日志里算出上次结果，改过文件后提醒模型一次。配置 `[plugins.run_tests] command = "uv run pytest -q"`。
+- [`examples/house-style`](https://github.com/sota-yang/noeta/tree/main/examples/house-style)：提示词和提醒。任务开始时抓一次输出风格，任务恢复后发的字节不变；加入所有代理（`add_to = ("*",)`）。
+- [`examples/hello-plugin`](https://github.com/sota-yang/noeta/tree/main/examples/hello-plugin)：同类插件的 Python 包版本，带 entry point。
+- [`examples/web-panel`](https://github.com/sota-yang/noeta/tree/main/examples/web-panel)：带网页部分的插件目录。一个状态项，外加侧栏里一块会调用自己后端的面板。
 
-官方市场里的插件也可以当例子看，每个都是一个插件目录，带自己的测试：[`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge) 是一个渠道，聊天里的一个话题对应一个任务，请求带共享密钥，发送者按名单放行，回复从任务里转发出去；[`chat-approvals`](https://github.com/initxy/noeta-plugins/tree/main/chat-approvals) 是和它配套的第二个渠道，任务在等的审批会发到对应话题里，聊天软件里点"允许"或"拒绝"就是回答；[`repetition_guard`](https://github.com/initxy/noeta-plugins/tree/main/repetition_guard) 是一道 `before_tool` 关卡。
+官方市场里的插件也可以当例子看，每个都是一个插件目录，带自己的测试：[`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge) 是一个渠道，聊天里的一个话题对应一个任务，请求带共享密钥，发送者按名单放行，回复从任务里转发出去；[`chat-approvals`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-approvals) 是和它配套的第二个渠道，任务在等的审批会发到对应话题里，聊天软件里点"允许"或"拒绝"就是回答；[`repetition_guard`](https://github.com/sota-yang/noeta-plugins/tree/main/repetition_guard) 是一道 `before_tool` 关卡。
 
 内置插件和它们的配置项列在[内置插件](../reference/plugins.md)。

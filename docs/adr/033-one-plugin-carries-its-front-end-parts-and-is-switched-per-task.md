@@ -49,7 +49,7 @@ DeepSeek Harness, to turn plugins on and off from the UI and to install ones tha
   commit or a repository's default branch; each entry installs only the commit it pins, and
   installing runs nothing from the plugin. Installing over HTTP is allowed only on a loopback
   server or with `--allow-plugin-install`.
-- **Optional official plugins live in a separate repository**, `initxy/noeta-plugins`, which is
+- **Optional official plugins live in a separate repository**, `sota-yang/noeta-plugins`, which is
   also the marketplace configured by default. Plugins noeta does not need to be Claude Code
   compatible (`repetition_guard`, the chat channels) live there.
 

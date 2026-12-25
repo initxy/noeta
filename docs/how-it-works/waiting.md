@@ -10,7 +10,7 @@ work that lives in one worker's process, and a plugin's model work running in th
 Nothing outside the task's runner ever writes to the task's log. Everyone else **posts** to the
 task's inbox, and the runner **takes** what is there at its next step boundary, recording it in
 the log as one `InputTaken` event
-([ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
+([ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)).
 
 <Diagram name="core-inbox" />
 
@@ -130,7 +130,7 @@ lives in one worker's process and cannot move. If the task went back to the stor
 another worker could claim it and find no such job.
 
 So a tool that starts such work **keeps its task's claim**
-([ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)).
+([ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)).
 `ToolContext.keep()` returns a `KeptClaim`; while one is held, the runner hands the task back
 waiting with `Patch.keep`. The row says `waiting`, but its owner, epoch and lease stay. The
 runner goes on renewing the lease and watching the task's inbox itself (`Runtime.run_claim`
@@ -173,7 +173,7 @@ computed it (that would be a second writer), and a step must never depend on som
 in one process's memory.
 
 So such work comes back through the inbox
-([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
+([ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
 
 1. A plugin starts the call from a hook and records only a random job id.
 2. When the call finishes, its outcome (and what it cost) is posted to the task's own inbox as

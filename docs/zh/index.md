@@ -19,7 +19,7 @@ hero:
       link: /zh/how-it-works/
     - theme: alt
       text: GitHub
-      link: https://github.com/initxy/noeta
+      link: https://github.com/sota-yang/noeta
 
 features:
   - title: 很多 worker，一个存储

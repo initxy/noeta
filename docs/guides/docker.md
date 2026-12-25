@@ -2,7 +2,7 @@
 
 This page runs noeta as a small cluster on one Docker host: Postgres, one `noeta serve` for the
 HTTP API, and several `noeta worker` containers that share the tasks. The files are in
-[`deploy/`](https://github.com/initxy/noeta/tree/main/deploy). What each command and flag does,
+[`deploy/`](https://github.com/sota-yang/noeta/tree/main/deploy). What each command and flag does,
 and how to spread the same setup over several machines, is on
 [Run it as a server](./server.md).
 

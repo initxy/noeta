@@ -52,7 +52,7 @@
 
 项目里有些路径，写进去的东西会在之后被执行，而且是在沙箱外、没人确认的情况下：git 的 hooks 和配置、`.noeta/`（设置、hooks、插件）、`.vscode`、`.husky`、shell 启动文件、`.npmrc`、`.yarnrc`、`.cargo`、`.mvn`、`.bazelrc`、`.pre-commit-config.yaml` 等等（`noeta/toolkit/protected_paths.py`、`noeta/backends/execenvs/sandbox_plan.py`）。命令只要写了其中一个，你下次普通地 `git commit` 或 `npm install` 时，它就逃出了沙箱。
 
-所以在沙箱里，这些路径是只读的；其中那些不经确认就会被执行的，如果还不存在，就在命令运行期间用一个空的只读占位文件顶上，让它也建不出来。它们上层的目录也不能被改名挪走。工作目录往下三层内的同名路径也会找出来。理由和否掉的其他方案见 [ADR-008](https://github.com/initxy/noeta/blob/main/docs/adr/008-sandbox-protected-path-placeholders.md)。
+所以在沙箱里，这些路径是只读的；其中那些不经确认就会被执行的，如果还不存在，就在命令运行期间用一个空的只读占位文件顶上，让它也建不出来。它们上层的目录也不能被改名挪走。工作目录往下三层内的同名路径也会找出来。理由和否掉的其他方案见 [ADR-008](https://github.com/sota-yang/noeta/blob/main/docs/adr/008-sandbox-protected-path-placeholders.md)。
 
 你会碰到的后果：在不是仓库的目录里 `git init` 会失败；命令写不了 `.noeta/` 下的任何东西（文件工具在权限规则允许时仍能改 `.noeta/skills` 和 `.noeta/commands`）。工作目录就是仓库根目录时，占位文件对 git 是隐藏的。
 

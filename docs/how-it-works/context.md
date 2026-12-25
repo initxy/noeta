@@ -89,7 +89,7 @@ or a tool wrote cannot forge the tag: reserved tags inside it are neutralized.
 ### Deferred tools
 
 A tool whose `ToolFlags` say `deferred=True` is named to the model but sent only once the model
-loads it with `ToolSearch` (Claude Code's deferred tool loading, [ADR-017](https://github.com/initxy/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)).
+loads it with `ToolSearch` (Claude Code's deferred tool loading, [ADR-017](https://github.com/sota-yang/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)).
 MCP tools are deferred by default, so twenty servers do not put their schemas in every request.
 
 - The `tool_search` plugin (`noeta/plugins/tool_search`) adds `ToolSearch` through
@@ -288,7 +288,7 @@ From about 80% of the effective window the summary of the older rounds is writte
 background (`auto_compact_precompute`, on by default), so that at the threshold it can be swapped
 in with no summarize call in the step. The difficulty is that a task has one writer and every
 request is a function of the log, so a result computed beside the step cannot be written by
-whoever computed it ([ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
+whoever computed it ([ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)):
 
 <Diagram name="ctx-precompute" caption="The background summary comes back through the inbox" />
 
@@ -377,7 +377,7 @@ less than 32 MiB needs it set.
 Compaction changes what the fold holds, never the log. The event log is the only full
 transcript; `TaskState` keeps the conversation the model sees (bounded by compaction), a few
 kernel facts (`prompt_seq`, the newest person message's seq; usage; timers), and each plugin's
-own state ([ADR-030](https://github.com/initxy/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)).
+own state ([ADR-030](https://github.com/sota-yang/noeta/blob/main/docs/adr/030-the-log-is-the-only-full-transcript.md)).
 A plugin that needs a fact from before a compaction records it when it happens (`tool_search`'s
 loaded tools, the memory pages read), or reads the log where the need is rare (the transcript
 file). A task continued from another carries its source's compacted conversation and plugin

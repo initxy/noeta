@@ -4,11 +4,11 @@
 
 ## 为什么模型能看到的部分是一份约定
 
-模型是对着用得最多的那个编程助手的工具和提示词训练、调优出来的。它们最熟悉的，就是它的工具名（`Read`、`Edit`、`Bash`、`Agent`、`ToolSearch`……）、参数说明、消息格式和各种惯例（`<system-reminder>`、任务完成通知、压缩摘要）。自己另起一套的工具，要用模型的表现来买单，用户也得重新学一套文件和设置。所以（[ADR-003](https://github.com/initxy/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)）：
+模型是对着用得最多的那个编程助手的工具和提示词训练、调优出来的。它们最熟悉的，就是它的工具名（`Read`、`Edit`、`Bash`、`Agent`、`ToolSearch`……）、参数说明、消息格式和各种惯例（`<system-reminder>`、任务完成通知、压缩摘要）。自己另起一套的工具，要用模型的表现来买单，用户也得重新学一套文件和设置。所以（[ADR-003](https://github.com/sota-yang/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)）：
 
 - 模型看到的东西，跟最新版 Claude Code 的默认配置一致。有差异就是 bug，除非它连同理由一起写进了 `parity/deviations.md`。
 - 底下的实现可以不一样，只要 noeta 的做法更好。
-- 能帮助对齐的地方，可以直接用 Claude Code 的原话（[ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)）：模型是按 Claude Code 的原话调出来的，只为了"不一样"去改写，是拿模型行为冒险却换不来任何好处。提示词好不好，看它产生的行为（`make eval`、`make parity`），不看措辞从哪来。
+- 能帮助对齐的地方，可以直接用 Claude Code 的原话（[ADR-020](https://github.com/sota-yang/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)）：模型是按 Claude Code 的原话调出来的，只为了"不一样"去改写，是拿模型行为冒险却换不来任何好处。提示词好不好，看它产生的行为（`make eval`、`make parity`），不看措辞从哪来。
 - noeta 只读自己的地方（`~/.noeta`、`.noeta/`、`NOETA.md`、`AGENTS.md`），从不读 `~/.claude`、`.claude/` 或 `CLAUDE.md`；但里面的格式都是 Claude Code 的：说明文件的分层、设置、技能、代理文件、hooks、`mcp.json`、插件目录。
 
 没有采用的做法：自己设计一套提示词和工具（在现有模型上明显更差，用户还要学新东西）；什么都原样照搬，却不记录 noeta 必须不同的地方。
@@ -52,7 +52,7 @@
 
 **比较。** `compare.py` 把 noeta 的每个请求和 Claude Code 同一步的请求逐一对比，写出 `parity/report.md`：每处不同一行，按类别和严重程度排序，各带一个短编号。在 `parity/deviations.md` 里按编号认可过的差异不计入。只要还有差异，运行就以 1 退出。对照 Claude Code 2.1.312，报告是 0 处差异，另有 11 处已认可的差异不计入。
 
-同时还会跑 `own_words.py`：一份仅供参考的报告，列出 noeta 的文字里哪些地方和 Claude Code 录下的文字有很长一段相同，供许可审查时参考。它从不失败（[ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)）。
+同时还会跑 `own_words.py`：一份仅供参考的报告，列出 noeta 的文字里哪些地方和 Claude Code 录下的文字有很长一段相同，供许可审查时参考。它从不失败（[ADR-020](https://github.com/sota-yang/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)）。
 
 `make parity` 不在 `make check` 里（它要搭场景项目，跑一次要几分钟），但凡是改了给模型看的文字或 provider 的请求格式，都要跑它。`make check` 里有 `tests/agents/test_request_golden.py`，把默认请求的字节锁死。Claude Code 发新版本可能带来新的差异，用新的录制来补齐（步骤见 `scripts/parity/README.md`）。
 

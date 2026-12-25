@@ -22,7 +22,7 @@
 
 <Diagram name="core-claim-epochs" />
 
-所以租约只管时机。租约决定的是：一个没了声音的工人，它的任务什么时候可以被别人接手。这是一种猜测，猜错了（那个工人只是慢）也只是多一次重试，绝不会写两遍。真正起隔离作用的是 epoch。一个卡住的工人（长时间 GC 停顿、`SIGSTOP`、网络分区）醒来时，如果任务已经被别的工人认领，它手里拿的是旧 epoch；它第一次追加就会被拒绝，然后停下。“只有一个写入者”是存储强制保证的性质，不是一个卡住的进程可能打破的约定（[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
+所以租约只管时机。租约决定的是：一个没了声音的工人，它的任务什么时候可以被别人接手。这是一种猜测，猜错了（那个工人只是慢）也只是多一次重试，绝不会写两遍。真正起隔离作用的是 epoch。一个卡住的工人（长时间 GC 停顿、`SIGSTOP`、网络分区）醒来时，如果任务已经被别的工人认领，它手里拿的是旧 epoch；它第一次追加就会被拒绝，然后停下。“只有一个写入者”是存储强制保证的性质，不是一个卡住的进程可能打破的约定（[ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
 
 两种存储怎样让这些检查不受并发干扰：
 
@@ -94,7 +94,7 @@
 
 任务第一次开始时，以及之后每次接手发现插件有变化时，都会记下它用到的插件：`core/plugins`，每个插件的 `registry.pin`（名字、来源、包版本或文件哈希、参数的哈希）。
 
-缺少日志里记着的某个插件的工人，绝不会在缺这个插件的情况下跑这个任务：那样可能折叠出不同的结果、关卡判得不一样、或者少了一个已经承诺给模型的工具。它什么都不写，等租约过期，好让有这个插件的工人来认领（滚动安装期间就是这样）。在同一个工人上、日志没变的情况下连续 `LOAD_ATTEMPTS`（3）次认领都是这样，它就以 `plugin_missing` 让任务失败，写明缺了哪些插件，而不是让任务永远被踢来踢去（[ADR-023](https://github.com/initxy/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
+缺少日志里记着的某个插件的工人，绝不会在缺这个插件的情况下跑这个任务：那样可能折叠出不同的结果、关卡判得不一样、或者少了一个已经承诺给模型的工具。它什么都不写，等租约过期，好让有这个插件的工人来认领（滚动安装期间就是这样）。在同一个工人上、日志没变的情况下连续 `LOAD_ATTEMPTS`（3）次认领都是这样，它就以 `plugin_missing` 让任务失败，写明缺了哪些插件，而不是让任务永远被踢来踢去（[ADR-023](https://github.com/sota-yang/noeta/blob/main/docs/adr/023-snapshots-per-fold-version-and-newer-logs-left-to-newer-workers.md)）。
 
 插件**变了**（新版本、参数不同）的话，会重新记一次，任务从下一轮起用新的继续跑；变化在日志里看得见，绝不会悄悄发生。在运行中的系统上重新加载插件，见[插件体系](./plugins.md)和[多机运行](./many-machines.md)。
 

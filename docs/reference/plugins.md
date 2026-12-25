@@ -582,4 +582,4 @@ the others:
 | `noeta.execenvs` | `local`, `container` | where commands run ([Where commands run](../guides/sandbox.md)) |
 | `noeta.stores` | `sqlite`, `postgres` (also `postgresql`) | where tasks are stored ([Run it as a server](../guides/server.md)) |
 | `noeta.frontends` | `tui` (from the `noeta-tui` package) | the terminal UI |
-| `noeta.channels` | none built in | outside conversations; `chat-bridge` in the [official marketplace](https://github.com/initxy/noeta-plugins) is one |
+| `noeta.channels` | none built in | outside conversations; `chat-bridge` in the [official marketplace](https://github.com/sota-yang/noeta-plugins) is one |

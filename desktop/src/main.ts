@@ -7,7 +7,7 @@ import { findNoeta, freePort, freshToken, INSTALL_LINE, saveProject, ServerError
 import { loadSettings, saveSettings, visibleBounds, type Settings } from "./settings";
 import { CHANNELS, errorPage, GRANTED_PERMISSIONS, linkTarget, menuTemplate, type PageCommand } from "./shell";
 
-const DOCS_URL = "https://github.com/initxy/noeta#readme";
+const DOCS_URL = "https://github.com/sota-yang/noeta#readme";
 const dev = !app.isPackaged;
 
 // Tests and side-by-side runs keep their own profile (and so their own instance lock).

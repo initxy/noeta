@@ -187,7 +187,7 @@ def test_versions_compare_by_their_numbers() -> None:
     ('{"url": "file:///d/noeta-1.1.0-py3-none-any.whl", "archive_info": {}}', False),
     ('{"url": "file:///src/noeta", "dir_info": {"editable": true}}', True),
     ('{"url": "file:///src/noeta", "dir_info": {}}', True),
-    ('{"url": "https://github.com/initxy/noeta", "vcs_info": {"vcs": "git"}}', True),
+    ('{"url": "https://github.com/sota-yang/noeta", "vcs_info": {"vcs": "git"}}', True),
     ("{broken", True),  # unreadable: changed nothing rather than guessed
 ])
 def test_only_a_directory_or_a_repository_counts_as_source(

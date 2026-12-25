@@ -48,7 +48,7 @@ noeta
 
 对话再长也不卡：只排版最后一段，往上翻时再把更早的消息补回来。往上翻着看的时候，任务继续跑，画面也停在你看的地方；翻回底部，又会跟着新内容走。
 
-![对话记录](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/transcript.svg)
+![对话记录](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/transcript.svg)
 
 新开的界面要等你发出第一条消息才真正创建任务，所以打开后、或者 `/clear`、`/new` 之后什么都没输入，就不会留下空任务（Claude Code 也是从第一条消息才开始保存会话）。
 
@@ -87,7 +87,7 @@ noeta
 
 工具调用需要你同意时，对话里会出现一张卡片：要执行什么（改文件的会附上 diff）、"Do you want to proceed?" 和几个带编号的选项，和 Claude Code 给的一样（同意；同意并且以后对卡片上那条规则不再询问；同意并切换模式；拒绝）。卡片上可以按选项的数字，也可以按 `y` / `a` / `n`，`Esc` 等于拒绝。光标在"是"或"否"上时按 `Tab`，会多出一行让你补充：拒绝时这段话就是模型读到的理由，同意时模型会在调用结果旁边读到它。
 
-![审批卡片](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/approval.svg)
+![审批卡片](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/approval.svg)
 
 模型提问（`AskUserQuestion`）时会弹出和 Claude Code 一样的提问框：问题、带编号的选项（每个选项下面一行说明）、一行"Type something."用来自己写答案，最后是"Chat about this"。用 `↑` / `↓` 加 `Enter` 选，或者直接按选项的数字；光标在选项上直接打字，字会进"Type something."那一行。可以多选的问题每个选项前有个方框，`Enter` 或空格勾选，选完按"Next"。一次问好几个问题时，顶上是一排标签（`← ☐ DB  ☐ Scope  ✔ Submit →`），`Tab` 和 `←` / `→` 在问题之间切换，最后一页把你的答案列出来核对，按"Submit answers"才发出去（没答的问题就不带）。选项带预览时，选项在左，右边显示当前选项的预览。选"Chat about this"不发答案：模型会知道你想先把问题聊清楚，接着问你想澄清什么。`Esc` 是不回答，这一轮随之停下，和 Claude Code 一样。答完以后，这次调用那一行显示 `User answered noeta's questions:` 和每个问题的答案（不回答的显示 `User declined to answer questions`）。在下面的输入框里打一行字也能回答当前这个问题：选项的名字、编号，或者你自己的话都行。
 
@@ -171,7 +171,7 @@ noeta
 
 `Discover plugins…`（或者直接 `/plugins discover`）列出已配置的插件市场里的插件。选中一个，会先给你看它从哪来、钉在哪个提交、包含哪些部分，确认了才去下载；安装过程不会执行插件里的任何代码，任务从下一轮起加载它。连着服务器时，只有允许通过 HTTP 装卸插件的服务器（监听本机回环地址，或带了 `--allow-plugin-install`）才能装和卸，否则界面会把服务器给的理由显示出来。
 
-![插件菜单](https://raw.githubusercontent.com/initxy/noeta/main/tui/screenshots/plugins.svg)
+![插件菜单](https://raw.githubusercontent.com/sota-yang/noeta/main/tui/screenshots/plugins.svg)
 
 任务的插件要显示的东西（插件的 `ui` 方法，见 [Extension 参考](../reference/extension.md#前端)），在任务记录往前走之后很快会重新取一次：
 

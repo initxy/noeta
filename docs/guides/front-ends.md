@@ -112,7 +112,7 @@ writes `web/dist`, which `noeta serve --web web/dist` serves instead of the bund
 
 The desktop app is the web app in its own window, over a local `noeta serve` it starts and
 stops. Installers for macOS (`.dmg`) and Linux (`.AppImage`, `.deb`) are attached to each
-[GitHub Release](https://github.com/initxy/noeta/releases). They are not signed: on macOS,
+[GitHub Release](https://github.com/sota-yang/noeta/releases). They are not signed: on macOS,
 right-click the app and choose **Open** the first time (double-clicking says it cannot be
 checked); an AppImage needs `chmod +x` first. The app does not carry noeta itself: install it on
 the same machine with the server extra (`uv tool install 'noeta[tui,server]'`); when it is

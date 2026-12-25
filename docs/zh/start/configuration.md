@@ -185,7 +185,7 @@ noeta trust
 存储上）；哪些部分必须共享，见[作为服务端运行](../guides/server.md)。
 
 noeta 从不读 `~/.claude/`、`.claude/`、`CLAUDE.md`、`.mcp.json`，也不读 `CLAUDE_*` 环境变量
-（[ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。
+（[ADR-004](https://github.com/sota-yang/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。
 想复用 Claude Code 的文件，就复制或链接到 noeta 的目录里，格式是一样的。
 
 ## 密钥：`{env:…}` 和 `{keyring:…}`

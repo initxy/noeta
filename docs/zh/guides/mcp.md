@@ -35,7 +35,7 @@ noeta mcp remove github   # 同名出现在多个范围时加 -s 指定
 | `project` | `<项目>/.noeta/mcp.json` | 克隆仓库的每个人，但要先同意（见下文） |
 | `user` | `~/.noeta/settings.json` 的 `mcpServers` | 只有你，所有项目 |
 
-noeta 不读 `~/.claude.json`、项目根目录的 `.mcp.json`，也不读 `.claude/` 下的任何东西（[ADR-004](https://github.com/initxy/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。Claude Code 里的配置条目可以原样复制到上面这些文件里。
+noeta 不读 `~/.claude.json`、项目根目录的 `.mcp.json`，也不读 `.claude/` 下的任何东西（[ADR-004](https://github.com/sota-yang/noeta/blob/main/docs/adr/004-noeta-reads-only-its-own-config-places.md)）。Claude Code 里的配置条目可以原样复制到上面这些文件里。
 
 ### 项目里的服务器要先信任、再同意
 
@@ -109,7 +109,7 @@ noeta 早期会把别名转小写（并截到 32 个字符）、把工具名截�
 
 ### 延后加载
 
-MCP 工具默认延后加载（[ADR-017](https://github.com/initxy/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)）：请求里只列出名字，模型要用某个工具时先调 `ToolSearch` 把它的 schema 加载进来，再去调用。这样一个有五十个工具的服务器，不会让每次请求都多带五十份 schema。想一开始就发 schema，在服务器上设 `"alwaysLoad": true`，或者由服务器在单个工具上标 `_meta["anthropic/alwaysLoad"]: true`。`_meta["anthropic/searchHint"]` 可以加一些让 `ToolSearch` 能搜到的词。`_meta.ui.visibility` 里没有 `"model"` 的工具不会提供给模型。
+MCP 工具默认延后加载（[ADR-017](https://github.com/sota-yang/noeta/blob/main/docs/adr/017-deferred-tool-loading-is-a-plugin.md)）：请求里只列出名字，模型要用某个工具时先调 `ToolSearch` 把它的 schema 加载进来，再去调用。这样一个有五十个工具的服务器，不会让每次请求都多带五十份 schema。想一开始就发 schema，在服务器上设 `"alwaysLoad": true`，或者由服务器在单个工具上标 `_meta["anthropic/alwaysLoad"]: true`。`_meta["anthropic/searchHint"]` 可以加一些让 `ToolSearch` 能搜到的词。`_meta.ui.visibility` 里没有 `"model"` 的工具不会提供给模型。
 
 工具说明在只列名字时截到 4,096 个字符，加载后截到 16,384 个；设 `NOETA_MAX_MCP_DESCRIPTION_LENGTH` 会同时替换这两个上限。服务器的 `instructions` 按前一个上限截，在服务器第一次加入或说明有变化时，作为一条系统提示发给模型。
 

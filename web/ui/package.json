@@ -5,10 +5,10 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/initxy/noeta.git",
+    "url": "git+https://github.com/sota-yang/noeta.git",
     "directory": "web/ui"
   },
-  "homepage": "https://initxy.github.io/noeta/guides/plugins",
+  "homepage": "https://sota-yang.github.io/noeta/guides/plugins",
   "type": "module",
   "exports": {
     ".": {

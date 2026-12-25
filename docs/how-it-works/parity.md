@@ -13,13 +13,13 @@ Models are trained and tuned against the tools and prompts of the most-used codi
 strongest priors are on its tool names (`Read`, `Edit`, `Bash`, `Agent`, `ToolSearch` …), its
 schemas, its message shapes and its conventions (`<system-reminder>`, task notifications, the
 compaction summary). A harness that invents its own pays for it in model quality, and its users
-must learn a new set of files and settings. So ([ADR-003](https://github.com/initxy/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)):
+must learn a new set of files and settings. So ([ADR-003](https://github.com/sota-yang/noeta/blob/main/docs/adr/003-claude-code-is-the-model-visible-contract.md)):
 
 - What the model sees follows the latest Claude Code default configuration. A difference is a bug
   unless it is listed, with its reason, in `parity/deviations.md`.
 - The implementation underneath is free to differ where noeta's is better.
 - Claude Code's wording is allowed where it serves that parity
-  ([ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)):
+  ([ADR-020](https://github.com/sota-yang/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)):
   models are tuned on the texts as Claude Code words them, so rewording a text only to make it
   different risks behaviour for no gain. Prompt texts are judged by the behaviour they produce
   (`make eval`, `make parity`), not by their wording's origin.
@@ -95,7 +95,7 @@ exits 1 while any mismatch is left. Against Claude Code 2.1.312 the report reads
 with 11 accepted deviations not counted.
 
 `own_words.py` also runs: an advisory report of where noeta's texts repeat a long run of Claude
-Code's recorded texts, for a licensing review. It never fails ([ADR-020](https://github.com/initxy/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)).
+Code's recorded texts, for a licensing review. It never fails ([ADR-020](https://github.com/sota-yang/noeta/blob/main/docs/adr/020-claude-code-wording-is-allowed-where-it-serves-parity.md)).
 
 `make parity` is not part of `make check` (it needs the scenario project and takes minutes), but it
 runs on every change to model-facing text or provider wire behaviour. Inside `make check`,

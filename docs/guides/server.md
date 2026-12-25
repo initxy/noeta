@@ -153,13 +153,13 @@ plugin that keeps landing on workers without it fails after three claims.
 
 ## The token
 
-`noeta serve` always requires a bearer token ([ADR-009](https://github.com/initxy/noeta/blob/main/docs/adr/009-serve-requires-a-token.md)):
+`noeta serve` always requires a bearer token ([ADR-009](https://github.com/sota-yang/noeta/blob/main/docs/adr/009-serve-requires-a-token.md)):
 the HTTP API creates tasks that run commands with the server's rights, and even a loopback
 port is reachable from other local processes and from web pages in a browser.
 
 - The token is `NOETA_SERVER_TOKEN`, else the one in `~/.noeta/server-token` (owner-only),
   made on the first start
-  ([ADR-034](https://github.com/initxy/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)).
+  ([ADR-034](https://github.com/sota-yang/noeta/blob/main/docs/adr/034-the-server-token-file-holds-the-token-and-a-request-may-name-any-directory.md)).
   Every start prints the addresses with it in the `#token=` fragment; `NOETA_SERVER_TOKEN` is
   never written to the file. Delete the file and restart for a new token.
 - A client on the same machine (`noeta --server`, `noeta acp --server`) takes
@@ -266,11 +266,11 @@ allow_senders = ["U123"]
 url = "https://chat.example/hooks/{env:CHAT_HOOK_TOKEN}"
 ```
 
-That is the [`chat-bridge`](https://github.com/initxy/noeta-plugins/tree/main/chat-bridge)
+That is the [`chat-bridge`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-bridge)
 channel from the official marketplace (`noeta plugin add chat-bridge`): a chat app posts each
 message to `POST /chat` on port 8788 with the shared secret, every thread becomes one task, and
 the `chat_reply` plugin inside the task posts answers back.
-[`chat-approvals`](https://github.com/initxy/noeta-plugins/tree/main/chat-approvals) adds
+[`chat-approvals`](https://github.com/sota-yang/noeta-plugins/tree/main/chat-approvals) adds
 Allow / Deny buttons for the approvals a task waits on (port 8789).
 
 How channels stay correct on several replicas:
@@ -302,7 +302,7 @@ Writing your own is in [Write a plugin](./plugins.md).
 ## Several parties
 
 A store and a server serve one party: whoever holds the token drives every task, and tools run
-as the worker's OS user ([ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)).
+as the worker's OS user ([ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)).
 To serve parties that must not see each other, give each its own server and its own database
 (or its own machines). The `noeta` command always uses the Postgres schema `noeta`; host code
 can pass `PostgresStore(dsn, schema=…)`. Or build the separation in host code on the extension

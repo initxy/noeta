@@ -443,4 +443,4 @@ git 在回答前端的那台机器上跑，超过一秒就停，同一个目录�
 | `noeta.execenvs` | `local`、`container` | 命令在哪里跑（[命令在哪里执行](../guides/sandbox.md)） |
 | `noeta.stores` | `sqlite`、`postgres`（也认 `postgresql`） | 任务存在哪（[作为服务端运行](../guides/server.md)） |
 | `noeta.frontends` | `tui`（来自 `noeta-tui` 包） | 终端界面 |
-| `noeta.channels` | 无内置 | 外部对话；[官方插件市场](https://github.com/initxy/noeta-plugins)里的 `chat-bridge` 就是一个 |
+| `noeta.channels` | 无内置 | 外部对话；[官方插件市场](https://github.com/sota-yang/noeta-plugins)里的 `chat-bridge` 就是一个 |

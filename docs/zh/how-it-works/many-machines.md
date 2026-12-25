@@ -59,7 +59,7 @@ noeta serve --no-worker --host 0.0.0.0   # 接口，一台或几台
 
 | 只在一个进程里 | 任务换机器或工人死掉时 |
 |---|---|
-| 后台 `Bash` 任务和它的输出 | 后台任务在跑的时候，任务一直占着那台工人上的认领（`ToolContext.keep`，[ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：任务行显示在等待，工人续租约并自己取任务的收件箱。工人死了，租约过期，下一个认领者告诉模型这个后台任务没了。 |
+| 后台 `Bash` 任务和它的输出 | 后台任务在跑的时候，任务一直占着那台工人上的认领（`ToolContext.keep`，[ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：任务行显示在等待，工人续租约并自己取任务的收件箱。工人死了，租约过期，下一个认领者告诉模型这个后台任务没了。 |
 | 挂起的 MCP 调用、MCP 连接 | 连接按进程共享，到了别处需要时重新连；必须在某个连接上等待的调用，同样占着认领。 |
 | 模型的实时文字 | 尽力送达，见上文；作数的是记下的回复。 |
 | 用户粘贴的图片 | 放在 `~/.noeta/image-cache`（本机执行环境）或每个用户自己的临时目录；接手任务的工人会根据对话把它们重新写出来，并告诉模型新位置。 |
@@ -83,4 +83,4 @@ noeta serve --no-worker --host 0.0.0.0   # 接口，一台或几台
 
 - **升级。** 升级前先停掉所有工人和 `noeta serve`；不同版本的工人不能共用一个存储。新版本的第一个进程会就地把存储的表结构升上去；比存储表结构旧的进程拒绝打开它（`StoreUnavailable`）。只换插件的话，逐台重启就够了：一次停一台、装好、再启动，在几个租约的时间内做完。
 - **队列。** `noeta worker --queue NAME` 只跑这个队列；子任务可以派到另一个队列（`view.spawn(queue=...)`），比如派到带 GPU 的机器上。
-- **一个存储只服务一方。** 一个存储和一个服务端只服务一方：拿到令牌的人能操作所有任务，工具以工人进程的系统用户身份执行（[ADR-028](https://github.com/initxy/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，给每一方单独的服务端和存储 schema，或者干脆单独的机器。
+- **一个存储只服务一方。** 一个存储和一个服务端只服务一方：拿到令牌的人能操作所有任务，工具以工人进程的系统用户身份执行（[ADR-028](https://github.com/sota-yang/noeta/blob/main/docs/adr/028-no-tenants-in-noeta.md)）。要服务彼此不能互相看到的几方，给每一方单独的服务端和存储 schema，或者干脆单独的机器。

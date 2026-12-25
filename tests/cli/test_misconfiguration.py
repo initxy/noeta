@@ -51,7 +51,7 @@ def test_no_model_names_a_model_a_key_and_the_quickstart(tmp_path: Path) -> None
     assert "Traceback" not in done.stderr, done.stderr
     for wanted in ("no model configured", "API key", "NOETA_MODEL=", "ANTHROPIC_API_KEY=",
                    "NOETA_PROVIDER=openai_compat", "NOETA_BASE_URL=",
-                   "https://initxy.github.io/noeta/start/quickstart"):
+                   "https://sota-yang.github.io/noeta/start/quickstart"):
         assert wanted in done.stderr, wanted
 
 

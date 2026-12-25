@@ -113,7 +113,7 @@ Workflow 派出的子代理抄父任务的 `cwd`、`model`、`effort`、`permiss
 
 `Bash` 设 `run_in_background: true`，命令就作为后台任务启动，立刻返回 id 和输出文件。前台命令超时（默认 120 秒，最多 600 秒）不会被杀，而是转到后台。`Monitor` 跑一个脚本（或连一个 WebSocket），把 stdout 的每一行当一个事件送回来，直到脚本退出或超时。后台任务结束时，模型收到一条 `<task-notification>`，带退出码和输出文件；任务空闲的话，这条通知会开启新的一轮。
 
-后台命令和子代理不一样：它是**某一台机器上**的一个进程。所以（`noeta/plugins/shell/jobs.py`、[ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：
+后台命令和子代理不一样：它是**某一台机器上**的一个进程。所以（`noeta/plugins/shell/jobs.py`、[ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）：
 
 - 后台命令在跑，它的任务就**一直由这个工人占着**（`ToolContext.keep`，保留认领）。任务那一行写的是 `waiting`，但工人继续续租、继续盯着收件箱，别的工人跑不了这个任务，下一轮也还能停掉这条命令。
 - 那个工人挂了，租约到期，另一个工人领到任务，发现手上没有这条命令，就告诉模型它丢了（`JOBS_LOST`）。命令旁边有个看门的小脚本，工人一没动静就杀掉命令，所以卡死的工人留下的命令，不会在别的工人宣布它丢了之后还接着跑。

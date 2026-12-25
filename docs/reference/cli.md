@@ -283,7 +283,7 @@ Installs plugins into `~/.noeta/plugins/`, pinned, running nothing from them.
 
 `userConfig` values are kept in `~/.noeta/settings.json` `pluginConfigs`, sensitive ones in the
 OS keyring. The marketplaces are kept in `~/.noeta/marketplaces.json`; until it exists the
-official one, `noeta-plugins` (`https://github.com/initxy/noeta-plugins`), is the only one. See
+official one, `noeta-plugins` (`https://github.com/sota-yang/noeta-plugins`), is the only one. See
 [Write a plugin](../guides/plugins.md).
 
 ## `noeta mcp`

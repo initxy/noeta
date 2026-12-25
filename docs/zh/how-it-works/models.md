@@ -107,6 +107,6 @@ list_models = true            # 读它的 /models，拿到更多模型和它们�
 
 ## 对话之外的调用
 
-插件或工具用 `view.complete` / `ctx.complete` 调用模型：走任务的 provider，和这一轮的调用一样会重试，但不算对话里的一步。这类调用的花费记成内核的 `spent` 记录（带用途，比如 `compaction`），所以任务的总花费和美元预算都会算上它。结果会影响之后请求的调用，经收件箱回来（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）。
+插件或工具用 `view.complete` / `ctx.complete` 调用模型：走任务的 provider，和这一轮的调用一样会重试，但不算对话里的一步。这类调用的花费记成内核的 `spent` 记录（带用途，比如 `compaction`），所以任务的总花费和美元预算都会算上它。结果会影响之后请求的调用，经收件箱回来（[ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）。
 
 花费上限见[上下文那一页](./context.md#budgets)。

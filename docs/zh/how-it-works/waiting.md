@@ -4,7 +4,7 @@
 
 ## 收件箱 {#the-inbox}
 
-除了持有认领的工人，谁都不会往任务的日志里写东西。其他人一律往任务的收件箱里**投递**，工人在下一步开始时把收件箱里的东西**取走**，在日志里记成一条 `InputTaken`（[ADR-001](https://github.com/initxy/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
+除了持有认领的工人，谁都不会往任务的日志里写东西。其他人一律往任务的收件箱里**投递**，工人在下一步开始时把收件箱里的东西**取走**，在日志里记成一条 `InputTaken`（[ADR-001](https://github.com/sota-yang/noeta/blob/main/docs/adr/001-task-is-an-event-log-with-one-writer.md)）。
 
 <Diagram name="core-inbox" />
 
@@ -66,7 +66,7 @@
 
 停下来等待之所以可行，是因为任务需要的一切都在日志里。有些工作不是这样：一个后台 `Bash` 任务、一个 `Monitor`、一次本身正在等人答复的 MCP 调用。这些工作活在某一个工人的进程里，搬不走。如果任务照常回到存储，别的工人认领它时会发现根本没有这个后台任务。
 
-所以，启动这类工作的工具会**保留任务的认领**（[ADR-029](https://github.com/initxy/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）。`ToolContext.keep()` 返回一个 `KeptClaim`；只要还有一个没放掉，工人交回等待中的任务时就带上 `Patch.keep`。这一行显示 `waiting`，但持有者、epoch 和租约都留着。工人继续续租，并且自己盯着这个任务的收件箱（`Runtime.run_claim` 返回，这次运行转到后台继续，只在被唤醒、真正干活的时候才占用工人 `concurrency` 里的一个空位）。认领会跳过租约还没过期的行，所以别的工人不会去跑这个任务，投递给它的东西也由同一次运行取走。等到没有东西再保留认领（后台任务结束、结果也取走了），这次运行交还认领，任务像其他任务一样等待。
+所以，启动这类工作的工具会**保留任务的认领**（[ADR-029](https://github.com/sota-yang/noeta/blob/main/docs/adr/029-a-task-keeps-its-own-claim-while-it-owns-process-bound-work.md)）。`ToolContext.keep()` 返回一个 `KeptClaim`；只要还有一个没放掉，工人交回等待中的任务时就带上 `Patch.keep`。这一行显示 `waiting`，但持有者、epoch 和租约都留着。工人继续续租，并且自己盯着这个任务的收件箱（`Runtime.run_claim` 返回，这次运行转到后台继续，只在被唤醒、真正干活的时候才占用工人 `concurrency` 里的一个空位）。认领会跳过租约还没过期的行，所以别的工人不会去跑这个任务，投递给它的东西也由同一次运行取走。等到没有东西再保留认领（后台任务结束、结果也取走了），这次运行交还认领，任务像其他任务一样等待。
 
 <Diagram name="core-kept-claim" />
 
@@ -84,7 +84,7 @@
 
 有些插件会在对话之外调用模型：压缩插件在任务继续干活的同时提前写好摘要（Claude Code 的预先压缩），标题插件给任务起名。在一步之外算出来的结果，不能由算它的人写进日志（那就成了第二个写入者），而一步也绝不能依赖只存在于某个进程内存里的东西。
 
-所以这类工作经由收件箱回来（[ADR-031](https://github.com/initxy/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
+所以这类工作经由收件箱回来（[ADR-031](https://github.com/sota-yang/noeta/blob/main/docs/adr/031-background-plugin-work-returns-through-the-inbox.md)）：
 
 1. 插件在某个 hook 里启动调用，只记下一个随机的工作 id。
 2. 调用完成后，把结果（以及花了多少）作为一个 `External` 信号投递到任务自己的收件箱。
