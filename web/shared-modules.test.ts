@@ -12,7 +12,13 @@ describe("the shared modules", () => {
     expect(html).toContain(`<script type="importmap">${IMPORT_MAP}</script>`);
     expect(JSON.parse(IMPORT_MAP).imports["react/jsx-runtime"]).toBe("./shared/react-jsx-runtime.js");
     expect(JSON.parse(IMPORT_MAP).imports["react/jsx-dev-runtime"]).toBe("./shared/react-jsx-dev-runtime.js");
-    expect(sharedFile("@initxy/noeta-web-sdk")).toBe("shared/initxy-noeta-web-sdk.js");
+    expect(sharedFile("@sota-yang/noeta-web-sdk")).toBe("shared/sota-yang-noeta-web-sdk.js");
+  });
+
+  it("give a web part built against the former package names the same modules", () => {
+    const { imports } = JSON.parse(IMPORT_MAP) as { imports: Record<string, string> };
+    expect(imports["@initxy/noeta-web-sdk"]).toBe(imports["@sota-yang/noeta-web-sdk"]);
+    expect(imports["@initxy/noeta-ui"]).toBe(imports["@sota-yang/noeta-ui"]);
   });
 
   it("re-export what the page put on globalThis, by name and as the default", async () => {

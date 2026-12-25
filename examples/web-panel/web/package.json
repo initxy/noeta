@@ -9,8 +9,8 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "@initxy/noeta-ui": "file:../../../web/ui",
-    "@initxy/noeta-web-sdk": "file:../../../web/sdk",
+    "@sota-yang/noeta-ui": "file:../../../web/ui",
+    "@sota-yang/noeta-web-sdk": "file:../../../web/sdk",
     "@types/react": "^19.2.0",
     "esbuild": "^0.28.2",
     "typescript": "~5.9.3"

@@ -12,8 +12,11 @@ this repository. Their versions are listed on PyPI.
 
 - **The project moved to `github.com/sota-yang`** (the same account under a new name): the official
   plugin marketplace, the footer of a pull request, the fetch user agent and every link name the
-  new address, and the docs are at `https://sota-yang.github.io/noeta/`. The npm packages stay
-  under `@initxy`.
+  new address, and the docs are at `https://sota-yang.github.io/noeta/`.
+- **The npm packages are now `@sota-yang/noeta-web-sdk` and `@sota-yang/noeta-ui`**; the ones under
+  `@initxy` get no more versions. A web part built against the old names still loads and shares the
+  page's modules; to move one, change the two names in its imports, its `package.json` and its
+  build's `external` list.
 
 ## [1.2.7] - 2026-12-24
 

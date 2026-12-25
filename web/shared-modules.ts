@@ -9,20 +9,26 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
-/** The same list as @initxy/noeta-web-sdk's SHARED_MODULES. */
-export const SHARED = ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@initxy/noeta-web-sdk", "@initxy/noeta-ui"];
+/** The same list as @sota-yang/noeta-web-sdk's SHARED_MODULES. */
+export const SHARED = ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@sota-yang/noeta-web-sdk", "@sota-yang/noeta-ui"];
+
+/** The names two of them had before 2026-12: a web part built against one still
+ * loads, and gets the same module as a part built against the new name. */
+const FORMER: Record<string, string> = { "@initxy/noeta-web-sdk": "@sota-yang/noeta-web-sdk", "@initxy/noeta-ui": "@sota-yang/noeta-ui" };
 
 /** Where a shared module's file is, relative to the page. */
 export const sharedFile = (spec: string): string => `shared/${spec.replace(/^@/, "").replace(/\//g, "-")}.js`;
 
 /** The import map index.html must hold, byte for byte (the server's content
  * security policy allows this one inline script by its hash). */
-export const IMPORT_MAP = JSON.stringify({ imports: Object.fromEntries(SHARED.map((s) => [s, `./${sharedFile(s)}`])) });
+export const IMPORT_MAP = JSON.stringify({
+  imports: Object.fromEntries([...SHARED.map((s) => [s, s]), ...Object.entries(FORMER)].map(([name, s]) => [name, `./${sharedFile(s)}`])),
+});
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 /** This repository's packages, by their source (what the page bundles). */
-const SOURCES: Record<string, string> = { "@initxy/noeta-web-sdk": "sdk/src/index.ts", "@initxy/noeta-ui": "ui/src/index.tsx" };
+const SOURCES: Record<string, string> = { "@sota-yang/noeta-web-sdk": "sdk/src/index.ts", "@sota-yang/noeta-ui": "ui/src/index.tsx" };
 
 /** The names `spec` exports: a CommonJS package's by loading it, one of
  * this repository's by bundling its source with esbuild. */
