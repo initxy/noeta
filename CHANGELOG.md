@@ -8,6 +8,11 @@ this repository. Their versions are listed on PyPI.
 
 ## [Unreleased]
 
+## [1.2.8] - 2026-12-26
+
+The project's GitHub account and the scope of its npm packages have a new name, `sota-yang`. Update to
+this version so that official plugins are read from the new address.
+
 ### Changed
 
 - **The project moved to `github.com/sota-yang`** (the same account under a new name): the official
