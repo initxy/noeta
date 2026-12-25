@@ -11,7 +11,7 @@ import posixpath
 import re
 import shlex
 import subprocess
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
 from noeta.core.extension import TaskView
@@ -29,14 +29,27 @@ from noeta.toolkit.shell import parse_argv
 _GLOB = re.compile(r"[*?\[]")
 
 
+#: Whether an absolute path (one ``Scope.own`` covers) is a file of noeta's
+#: own that may be read without asking.
+OwnFile = Callable[[str], Awaitable[bool]]
+
+
 async def shell_decision(view: TaskView, args: Mapping[str, Any], mode: str,
                          scope: sc.Scope, ctx: r.RuleContext,
-                         allow_rules: Sequence[r.Rule]) -> Decision:
-    """What ``Bash`` with ``args`` needs in ``mode``."""
+                         allow_rules: Sequence[r.Rule], own_file: OwnFile) -> Decision:
+    """What ``Bash`` with ``args`` needs in ``mode``. ``own_file`` settles
+    the paths ``scope.own`` lets through by name."""
     command = args.get("command")
     if not isinstance(command, str) or not command.strip():
         return Decision("ask", w.ASK_COMMAND, why="command")
-    if p.CONFIG_DIR in command and mode != "bypassPermissions":
+    here = shell_scope(view, scope)
+
+    async def only_reads(found: Sequence[sc.Part] | None, real: sc.Scope) -> bool:
+        return found is not None and all(x.read_only for x in found) and all(
+            [await _reads_inside(view, x, real, own_file) for x in found])
+
+    if p.CONFIG_DIR in command and mode != "bypassPermissions" and not await only_reads(
+            sc.parts(command, here), await real_scope(view, scope)):
         return Decision("ask", w.ASK_PROTECTED.format(name="Bash", path=p.CONFIG_DIR),
                         why="protected")
     sandbox = sandbox_of(view.env)
@@ -47,17 +60,15 @@ async def shell_decision(view: TaskView, args: Mapping[str, Any], mode: str,
     if (sandbox is not None and sandbox.settings.auto_allow_bash and mode != "plan"
             and runs_sandboxed(sandbox, command, disable)):
         return Decision("allow")
-    here = shell_scope(view, scope)
     real = await real_scope(view, scope)
     found = sc.parts(command, here)
-    if found is not None and all(x.read_only for x in found) and all(
-            [await _reads_inside(view, x, real) for x in found]):
+    if await only_reads(found, real):
         return Decision("allow")
     if any(x.tool == "Bash" and x.content is None for x in allow_rules):
         return Decision("allow")
     open_parts = await _open_parts(
         view, found if found is not None else [sc.Part(command.strip(), False)],
-        mode, scope, real, ctx, allow_rules)
+        mode, scope, real, ctx, allow_rules, own_file)
     if not open_parts:
         return Decision("allow")
     for part in open_parts:
@@ -75,7 +86,7 @@ async def shell_decision(view: TaskView, args: Mapping[str, Any], mode: str,
 
 async def _open_parts(view: TaskView, parts: Sequence[sc.Part], mode: str, scope: sc.Scope,
                       real: sc.Scope, ctx: r.RuleContext,
-                      allow_rules: Sequence[r.Rule]) -> list[sc.Part]:
+                      allow_rules: Sequence[r.Rule], own_file: OwnFile) -> list[sc.Part]:
     """The subcommands neither read-only in scope, nor let through by a
     rule, nor writing only where they may."""
     bash_rules = [x for x in allow_rules if x.tool == "Bash" and x.content is not None]
@@ -94,7 +105,7 @@ async def _open_parts(view: TaskView, parts: Sequence[sc.Part], mode: str, scope
     open_parts: list[sc.Part] = []
     for part in parts:
         if part.read_only and not any(under_placed(x, reading=True) for x in part.reads) \
-                and await _reads_inside(view, part, real):
+                and await _reads_inside(view, part, real, own_file):
             continue
         if any(r.shell_rule_matches(x.content or "", part.text, every=True)
                for x in bash_rules):
@@ -111,7 +122,8 @@ async def _open_parts(view: TaskView, parts: Sequence[sc.Part], mode: str, scope
     return open_parts
 
 
-async def _reads_inside(view: TaskView, part: sc.Part, real: sc.Scope) -> bool:
+async def _reads_inside(view: TaskView, part: sc.Part, real: sc.Scope,
+                        own_file: OwnFile) -> bool:
     # A path inside as written may be a link out of the directory; a glob
     # is judged by what it expands to, and as written too (a quoted ``[``
     # names a file literally).
@@ -120,6 +132,8 @@ async def _reads_inside(view: TaskView, part: sc.Part, real: sc.Scope) -> bool:
         if _GLOB.search(x):
             expanded = await expand_glob(view, x)
             targets = None if expanded is None else [*expanded, x]
+        elif await own_file(x):
+            continue
         if targets is None or not all(
                 [real.contains(await real_path(view, t)) for t in targets]):
             return False

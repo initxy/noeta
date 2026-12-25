@@ -32,7 +32,7 @@ from noeta.plugins.permissions import (
 from noeta.plugins.subtasks import Subtasks
 from noeta.plugins.subtasks.extension import SubagentSpec
 from noeta.testing import ScriptedProvider, reply
-from tests.plugins.permissions.helpers import Fake, agent, events, runtime
+from tests.plugins.permissions.helpers import Fake, agent, events, runtime, with_plans
 
 
 @pytest.fixture
@@ -584,6 +584,105 @@ async def test_a_read_deny_rule_holds_through_a_link(
     denied = [text for text, err in results(await events(client, tid)) if err]
     assert len(denied) == 2 and "Read(~/.ssh/**)" in denied[0] and "Edit(~/.ssh/**)" in denied[1]
     assert [r["file_path"] for r in read.runs] == ["README"] and not write.runs
+
+
+async def _bash_runs(store: SqliteStore, cwd: Path, commands: list[str], *, mode: str = "default",
+                     spill: Path | None = None, memory: Path | None = None,
+                     **perms: Any) -> list[str]:
+    """Which of ``commands`` run without asking; every ask is declined."""
+
+    class Memory(Extension):
+        name = "memory"
+
+        def initial_state(self) -> dict[str, str]:
+            return {"dir": str(memory)} if memory is not None else {}
+
+    bash = Fake("Bash")
+    provider = ScriptedProvider([reply("", *(("Bash", {"command": c}) for c in commands)),
+                                 reply("ok")])
+    rt = runtime(store, provider, agent([*with_plans(Permissions(mode="default", **perms)),
+                                         Memory()], [bash]))
+    rt.spill_root = str(spill) if spill is not None else None
+    client = Client(store)
+    tid = await client.create("a", "go", config={"cwd": str(cwd), "permission_mode": mode})
+    await rt.run_until_idle()
+    await every_ask(client, rt, tid)
+    return [r["command"] for r in bash.runs]
+
+
+@pytest.mark.parametrize("mode", ["default", "plan"])
+async def test_the_shell_reads_saved_outputs_and_memory_without_asking(
+        store: SqliteStore, tmp_path: Path, mode: str) -> None:
+    """As the file tools and Claude Code do: one saved output by its path,
+    and the memory directory; not a listing of saved outputs, a link out of
+    them, a write, or anything beside them."""
+    # The default places: below noeta's home, whose name a command may not write.
+    ws, home = tmp_path / "ws", tmp_path / ".noeta"
+    spill, memory = home / "tool-results", home / "memory"
+    for d in (ws, spill / "t1" / "tasks", memory):
+        d.mkdir(parents=True)
+    (home / "secret").write_text("key\n")
+    saved, job = spill / "t1" / "call.txt", spill / "t1" / "tasks" / "b1.output"
+    for f in (saved, job, memory / "MEMORY.md"):
+        f.write_text("x\n")
+    (spill / "t1" / "link.txt").symlink_to(home / "secret")
+    (memory / "link.md").symlink_to(home / "secret")
+    runs = [f"wc -l {saved}", f"rg -n x {saved} | tail -3", f"tail -n 5 < {job}",
+            f"cat {memory}/MEMORY.md", f"ls {memory}", f"grep -rn x {memory}"]
+    asks = [f"ls {spill}/t1", f"cat {spill}/t1/*.txt", f"cat {spill}/*/call.txt", f"rg x {spill}",
+            f"cat {spill}/t1/gone.txt", f"cat {spill}/t1/link.txt", f"cat {memory}/link.md",
+            f"cat {home}/secret", f"cat {saved} > out.txt", f"rm {saved}", f"cat {saved} {home}/secret",
+            f"cd {spill}/t1 && cat call.txt"]
+    assert await _bash_runs(store, ws, [*runs, *asks], mode=mode, spill=spill,
+                            memory=memory) == runs
+
+
+async def test_the_shell_reads_the_plan_file_without_asking(store: SqliteStore,
+                                                            tmp_path: Path) -> None:
+    ws, bash = tmp_path / "ws", Fake("Bash")
+    ws.mkdir()
+    provider = ScriptedProvider([reply("looking")])
+    perms = Permissions(mode="default", plans_dir=str(tmp_path / "plans"))
+    rt = runtime(store, provider, agent(with_plans(perms), [bash]))
+    client = Client(store)
+    tid = await client.create("a", "go", config={"cwd": str(ws), "permission_mode": "plan"})
+    await rt.run_until_idle()
+    [path] = [Path(e.data["plan"]["path"]) for e in await events(client, tid)
+              if isinstance(e, ExtensionRecorded) and isinstance(e.data, dict)
+              and isinstance(e.data.get("plan"), dict)]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# Plan\n")
+    (path.parent / "other.md").write_text("x\n")
+    runs = [f"cat {path}", f"head -5 < {path}"]
+    asks = [f"cat {path.parent}/other.md", f"ls {path.parent}", f"echo x > {path}"]
+    provider.add(reply("", *(("Bash", {"command": c}) for c in [*runs, *asks])), reply("ok"))
+    await client.send(tid, "go on")
+    await rt.run_until_idle()
+    await every_ask(client, rt, tid)
+    assert [r["command"] for r in bash.runs] == runs
+
+
+async def test_reading_the_config_directory_does_not_ask(store: SqliteStore,
+                                                         tmp_path: Path) -> None:
+    (tmp_path / ".noeta").mkdir()
+    (tmp_path / ".noeta" / "settings.json").write_text("{}")
+    runs = ["cat .noeta/settings.json", "ls -la .noeta", "git log --oneline -- .noeta",
+            "rg -n x -g '!.noeta/**'", "find . -not -path './.noeta/*' -name x"]
+    asks = ["rm .noeta/settings.json", "echo x > .noeta/settings.json", "python .noeta/x.py",
+            "cp a .noeta/x"]
+    assert await _bash_runs(store, tmp_path, [*runs, *asks]) == runs
+
+
+async def test_a_read_deny_rule_holds_for_every_reading_program(store: SqliteStore,
+                                                                tmp_path: Path) -> None:
+    """What runs without asking is still held to the rule."""
+    (tmp_path / "secret.txt").write_text("key\n")
+    commands = ["tac secret.txt", "rev secret.txt", "paste secret.txt", "base64 secret.txt",
+                "fold secret.txt", "fmt secret.txt", "expand secret.txt", "unexpand secret.txt",
+                "pr secret.txt", "tsort secret.txt", "tail -f secret.txt", "cat < secret.txt",
+                "wc -l <secret.txt", "timeout 5 cat secret.txt",
+                "git diff --no-index a secret.txt", "xargs echo < secret.txt"]
+    assert await _bash_runs(store, tmp_path, commands, deny=["Read(./secret.txt)"]) == []
 
 
 async def test_a_directory_change_in_the_command_moves_its_paths(store: SqliteStore,

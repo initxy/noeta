@@ -332,6 +332,30 @@ def test_a_worktree_git_file_is_read_only(tmp_path: Path, home: Path) -> None:
     assert not any(p.startswith(str(tmp_path / ".git") + "/") for p in held)
 
 
+@needs_bwrap
+async def test_a_working_directory_closed_to_writes_is_only_read(tmp_path: Path,
+                                                                 home: Path) -> None:
+    repo, tree = tmp_path / "repo", tmp_path / "tree"
+    git = ["git", "-c", "user.name=a", "-c", "user.email=a@example.com"]
+    subprocess.run([*git, "init", "-q", str(repo)], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "one"], cwd=repo, check=True)
+    subprocess.run([*git, "worktree", "add", "-q", "-b", "side", str(tree)], cwd=repo, check=True)
+    for ws in (repo, tree):
+        env = LocalExecEnv(str(ws), sandbox={"enabled": True,
+                                             "filesystem": {"denyWrite": ["."]}})
+        before = sorted(os.listdir(ws))
+        code, out, _ = await _run(env, "git log --oneline | wc -l")
+        assert (code, out.strip()) == (0, "1")
+        for command in ("echo x > made", "echo x > .noeta",
+                        "git -c user.name=a -c user.email=a@example.com commit "
+                        "--allow-empty -m two", "git branch another"):
+            code, _, _ = await _run(env, command)
+            assert code != 0, command
+        code, out, _ = await _run(env, 'echo ok > "$TMPDIR/made" && cat "$TMPDIR/made"')
+        assert code == 0 and "ok" in out
+        assert sorted(os.listdir(ws)) == before
+
+
 def test_placeholders_outlive_no_command_but_the_last(tmp_path: Path, home: Path) -> None:
     plan = sb.plan_paths(SandboxSettings(enabled=True), str(tmp_path), str(tmp_path / "t"))
     first = sb._hold(plan)

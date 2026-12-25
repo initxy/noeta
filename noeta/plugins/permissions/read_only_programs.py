@@ -1,7 +1,7 @@
 """The programs a shell command may run and still only read: each one's
-flags and operands (:class:`Spec`), the read-only ``git`` subcommands, the
-programs ``xargs`` may run, ``find``'s harmless primaries, and how a
-program's words parse against its spec (:func:`parse_flags`)."""
+flags and operands (:class:`Spec`), the read-only ``git`` and ``docker``
+subcommands, the programs ``xargs`` may run, ``find``'s harmless primaries,
+and how a program's words parse against its spec (:func:`parse_flags`)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,9 @@ class Spec:
     """What one read-only program accepts. ``flags``: flags taking no value
     (a long one written ``--x=`` also takes an attached ``=value``);
     ``valued``: flags taking a value (the next word, or attached);
-    ``path_valued``: of those, the ones whose value is a path. Operands are
+    ``path_valued``: of those, the ones whose value is a path;
+    ``attached``: flags whose value, if any, is in the same word (``-U5``):
+    taking the next word for it would hide a flag there. Operands are
     ``paths``, ``text`` or ``pattern`` (text first, then paths, unless a
     ``pattern_flags`` flag gave the pattern). ``numeric``: ``-5`` is a
     count. ``any_flags``: every word is plain text (``echo``).
@@ -29,6 +31,7 @@ class Spec:
     flags: frozenset[str] = frozenset()
     valued: frozenset[str] = frozenset()
     path_valued: frozenset[str] = frozenset()
+    attached: frozenset[str] = frozenset()
     operands: str = "paths"
     pattern_flags: frozenset[str] = frozenset()
     numeric: bool = False
@@ -48,10 +51,10 @@ def _set(text: str) -> frozenset[str]:
 
 
 def _spec(flags: str = "", valued: str = "", path_valued: str = "", glob_valued: str = "",
-          **kw: object) -> Spec:
+          attached: str = "", **kw: object) -> Spec:
     return Spec(flags=_set(flags), valued=_set(valued) | _set(path_valued) | _set(glob_valued),
                  path_valued=_set(path_valued), glob_valued=_set(glob_valued),
-                 **kw)  # type: ignore[arg-type]
+                 attached=_set(attached), **kw)  # type: ignore[arg-type]
 
 
 _GREP = _spec(
@@ -74,7 +77,7 @@ _RG = _spec(
     "--with-filename --no-filename --no-heading --heading --hidden --no-ignore "
     "--no-ignore-vcs --text --null --pretty --quiet --files --json --vimgrep "
     "--column --stats --sort= --sortr= --color= --type-list --trim --unrestricted "
-    "--no-messages --max-columns-preview --passthru --crlf --byte-offset",
+    "--no-messages --max-columns-preview --passthru --crlf --byte-offset --version",
     valued="-e -t -T -m -A -B -C -d -M -r -j --regexp --type --type-not "
            "--max-count --after-context --before-context --context --max-depth --max-columns "
            "--replace --threads --max-filesize --encoding -E",
@@ -138,22 +141,48 @@ def _sed_ok(flags: list[tuple[str, str | None]], operands: list[Word]) -> bool:
                for script in scripts)
 
 
+def _ip_ok(_flags: list[tuple[str, str | None]], operands: list[Word]) -> bool:
+    return [w.text for w in operands] == ["addr"]
+
+
+def _lsof_ok(flags: list[tuple[str, str | None]], operands: list[Word]) -> bool:
+    # ``+m`` writes a file and ``+r`` never ends; a value that reads as a flag is taken as one.
+    return not any((value or "").startswith(("-", "+")) for _name, value in flags) and not any(
+        w.text.startswith("+") for w in operands)
+
+
+def _man_ok(_flags: list[tuple[str, str | None]], operands: list[Word]) -> bool:
+    # A page's name, never a file's.
+    return all(re.fullmatch(r"\w[\w.+:()-]*", w.text) for w in operands)
+
+
+_FD = _spec(
+    "-H -I -a -g -F -s -i -p -0 -1 -q --hidden --no-ignore --no-ignore-vcs --no-ignore-parent "
+    "--absolute-path --glob --regex --fixed-strings --case-sensitive --ignore-case --full-path "
+    "--print0 --quiet --prune --one-file-system --show-errors --version",
+    valued="-e -t -d -E -S -o -c -j --extension --type --max-depth --min-depth --exact-depth "
+           "--exclude --size --changed-within --changed-before --owner --color --threads "
+           "--max-results",
+    path_valued="--base-directory --search-path", operands="pattern")
+
+
 #: Programs that only read (or print), with the flags each accepts. A
 #: program missing here, or a flag missing from its list, is not read-only.
 #: Left out on purpose: ``env``, ``command``, ``nice``, ``xargs`` (they run
-#: another program; ``xargs`` is judged with its program below), ``less`` /
+#: another program; ``xargs`` and ``timeout`` are judged with theirs), ``less`` /
 #: ``more`` (run commands), ``yq`` (``-i``), ``printenv`` (prints secrets),
 #: ``awk`` (runs programs, writes files), and the flags that make a
 #: recursion follow every link it meets (``grep -R``, ``rg -L``, ``find -L``,
-#: ``du -L``, ``tree -l``, ``ls -LR``): only the paths written on the command
-#: line are checked for where they lead.
+#: ``du -L``, ``tree -l``, ``ls -LR``, ``fd -L``): only the paths written on
+#: the command line are checked for where they lead.
 READ_ONLY: dict[str, Spec] = {
     "cat": _spec("-A -b -e -E -n -s -t -T -u -v --show-all --number --number-nonblank "
                  "--squeeze-blank --show-ends --show-tabs --show-nonprinting", lead_glob=True),
     "head": _spec("-q -v -z --quiet --silent --verbose --zero-terminated",
                   valued="-n -c --lines --bytes", numeric=True, lead_glob=True),
-    "tail": _spec("-q -v -z -r --quiet --silent --verbose --zero-terminated",
-                  valued="-n -c --lines --bytes", numeric=True, lead_glob=True),
+    "tail": _spec("-q -v -z -r -f -F --quiet --silent --verbose --zero-terminated --retry "
+                  "--follow --follow=", valued="-n -c -s --lines --bytes --pid --sleep-interval",
+                  numeric=True, lead_glob=True),
     "wc": _spec("-c -m -l -L -w --bytes --chars --lines --words --max-line-length",
                 lead_glob=True),
     "ls": _spec(" ".join(f"-{c}" for c in "aAbBcCdfFgGhHiklLmnNopqQrRsStuUvxX1Z") +
@@ -206,6 +235,20 @@ READ_ONLY: dict[str, Spec] = {
     "tr": _spec("-c -C -d -s -t --complement --delete --squeeze-repeats --truncate-set1",
                 operands="text"),
     "nl": _spec("-p", valued="-b -n -w -s -v -i"),
+    "paste": _spec("-s -z --serial --zero-terminated", valued="-d --delimiters"),
+    "tac": _spec("-b -r --before --regex", valued="-s --separator", lead_glob=True),
+    "rev": _spec("-0 --zero", lead_glob=True),
+    "fold": _spec("-b -s --bytes --spaces", valued="-w --width", numeric=True),
+    "fmt": _spec("-c -s -t -u --crown-margin --split-only --tagged-paragraph --uniform-spacing",
+                 valued="-w -p -g --width --prefix --goal", numeric=True),
+    "expand": _spec("-i --initial", valued="-t --tabs", numeric=True),
+    "unexpand": _spec("-a --all --first-only", valued="-t --tabs"),
+    "pr": _spec("-a -d -m -n -r -t -T --columns=", valued="-h -l -o -w", numeric=True),
+    "tsort": _spec(),
+    "numfmt": _spec(any_flags=True, operands="text"),
+    "expr": _spec(any_flags=True, operands="text"),
+    # Not ``-o`` (writes on macOS) nor ``-i`` (takes a file there).
+    "base64": _spec("-d -D --decode --ignore-garbage", valued="-w -b --wrap --break"),
     "diff": _spec("-u -c -q -r -N -i -w -b -B -a -y -s -t -p -E -Z --brief --recursive "
                   "--new-file --ignore-case --ignore-all-space --ignore-space-change "
                   "--ignore-blank-lines --text --side-by-side --report-identical-files "
@@ -261,9 +304,37 @@ READ_ONLY: dict[str, Spec] = {
     "free": _spec("-b -k -m -g -h -t -w -l --bytes --kilo --mega --giga --human --total "
                   "--wide --lohi --si", operands="none"),
     "nproc": _spec("--all", operands="none"),
+    "groups": _spec(operands="text"),
+    "arch": _spec(operands="none"),
+    "locale": _spec("-a -m -c -k --all-locales --charmaps --category-name --keyword-name",
+                    operands="text"),
+    "cal": _spec(any_flags=True, operands="text"),
+    "help": _spec("-d", operands="text"),
+    # Off a terminal it prints without a pager; no flag that names a program or a file.
+    "man": _spec("-k -f -a -w --apropos --whatis", valued="-S", operands="text", check=_man_ok),
+    "fd": _FD, "fdfind": _FD,
+    # Not ``-D`` nor ``-m`` (write files) nor ``-r`` (never ends).
+    "lsof": _spec("-i -n -P -t -a -l -o -R -U", valued="-p -u -c -d", operands="text",
+                  check=_lsof_ok),
+    # Not ``-K`` (closes sockets), ``-D`` (writes), ``-F`` (reads a file), ``-N`` nor ``-r``.
+    "ss": _spec("-n -a -l -o -e -m -p -i -s -t -u -d -w -x -S -H -O -0 -4 -6 --numeric --all "
+                "--listening --options --extended --memory --processes --info --summary --tcp "
+                "--udp --raw --unix --packet --no-header --oneline --ipv4 --ipv6",
+                valued="-f -A --family --query", operands="text"),
+    "netstat": _spec("-a -n -l -r -i -s -g -v -L -m", valued="-f -I", operands="text"),
+    # One word names an interface to show; a second would change it.
+    "ifconfig": _spec(operands="text", max_operands=1),
+    "ip": _spec(operands="text", check=_ip_ok),
 }
 
+#: Programs that run code, but not when asked for their version alone.
+VERSION_ONLY: dict[str, frozenset[str]] = {
+    "python": _set("--version"), "python3": _set("--version"), "node": _set("--version -v")}
+
 # ---------------------------------------------------------------- git
+
+# Left out on purpose: ``ls-remote`` and ``remote show`` without ``-n``. They
+# connect to the remote, through a program the configuration names.
 
 #: Flags every read-only ``git`` subcommand below takes (from the log, diff
 #: and show families); a subcommand adds its own.
@@ -287,14 +358,33 @@ _GIT_SHOW_FLAGS = (
     "--no-notes --show-notes --mailmap --use-mailmap --no-mailmap --remerge-diff -R "
     "--irreversible-delete -D --function-context -W --ita-invisible-in-index --pickaxe-all "
     "--pickaxe-regex --stdin")
-_GIT_SHOW_VALUED = "-n -U -S -G -L --max-count --skip --since --until --author --grep"
+_GIT_SHOW_VALUED = "-n -S -G --max-count --skip --since --until --author --grep"
 GIT_SUBS: dict[str, Spec] = {}
-for _name in ("log", "show", "diff", "whatchanged", "shortlog"):
-    GIT_SUBS[_name] = _spec(_GIT_SHOW_FLAGS + (" -e --email --summary --numbered"
-                                                if _name == "shortlog" else ""),
-                            valued=_GIT_SHOW_VALUED, operands="text",
+for _name in ("log", "show", "whatchanged", "reflog"):
+    # ``-L`` here only: elsewhere git does not take the word after it as its value.
+    GIT_SUBS[_name] = _spec(_GIT_SHOW_FLAGS, valued=_GIT_SHOW_VALUED + " -L", attached="-U",
+                            operands="text", numeric=True)
+for _name in ("diff", "stash"):
+    GIT_SUBS[_name] = _spec(_GIT_SHOW_FLAGS + (" --no-index" if _name == "diff" else ""),
+                            valued=_GIT_SHOW_VALUED, attached="-U", operands="text",
                             numeric=True)
 GIT_SUBS.update({
+    "shortlog": _spec(_GIT_SHOW_FLAGS + " -n -e -c --email --numbered --committer --group=",
+                      valued=_GIT_SHOW_VALUED.replace("-n ", ""), attached="-U",
+                      operands="text", numeric=True),
+    # It takes the diff flags too, ``--output`` among them: ``--abbrev``, ``--format`` and the
+    # ``--*-parents`` have only the ``=`` form.
+    "rev-list": _spec("--count --all --branches --tags --remotes --reverse --merges --no-merges "
+                      "--first-parent --oneline --graph --pretty= --format= --abbrev-commit "
+                      "--abbrev= --min-parents= --max-parents= --no-min-parents "
+                      "--no-max-parents --full-history --dense --sparse --ancestry-path "
+                      "--walk-reflogs --source",
+                      valued="-n --max-count --skip --since --until --after --before --author "
+                             "--committer --grep --max-age --min-age",
+                      operands="text", numeric=True),
+    "for-each-ref": _spec(valued="--count --sort --format --points-at --merged --no-merged "
+                                 "--contains --no-contains", operands="text"),
+    "worktree": _spec("--porcelain -v --verbose", valued="--expire", operands="text"),
     "status": _spec("-s -b -v -z --short --branch --long --verbose --show-stash "
                     "--ahead-behind --no-ahead-behind --renames --no-renames --porcelain "
                     "--porcelain= --untracked-files= --ignored --ignored= --column --no-column "
@@ -334,29 +424,25 @@ GIT_SUBS.update({
                   valued="-e -A -B -C -m --max-count --after-context --before-context "
                          "--context --max-depth", path_valued="-f", operands="text",
                   numeric=True),
-    "reflog": _spec(_GIT_SHOW_FLAGS, valued=_GIT_SHOW_VALUED,
-                    operands="text", numeric=True),
     "merge-base": _spec("--is-ancestor --all --octopus --fork-point --independent -a",
                         operands="text"),
     "name-rev": _spec("--name-only --tags --all --always --no-undefined --refs= "
                       "--exclude=", operands="text"),
     "count-objects": _spec("-v -H --verbose --human-readable", operands="none"),
     "branch": _spec("-a -r -v -vv -l --list --all --remotes --verbose --show-current "
-                    "--contains --contains= --no-contains= --merged --merged= --no-merged "
-                    "--no-merged= --sort= --format= --points-at= --color --color= --no-color "
-                    "--column --no-column --ignore-case --abbrev= --no-abbrev",
-                    operands="text"),
-    "tag": _spec("-l --list -n --sort= --contains --contains= --no-contains= --merged "
-                 "--merged= --no-merged --no-merged= --points-at= --format= --color "
-                 "--color= --ignore-case --column --no-column", operands="text",
-                 numeric=True),
-    "remote": _spec("-v --verbose", operands="text"),
+                    "--contains --contains= --no-contains --no-contains= --merged --merged= "
+                    "--no-merged --no-merged= --format= --points-at --points-at= --color "
+                    "--color= --no-color --column --no-column -i --ignore-case --abbrev= "
+                    "--no-abbrev", valued="--sort", operands="text"),
+    "tag": _spec("-l --list -n --contains --contains= --no-contains --no-contains= --merged "
+                 "--merged= --no-merged --no-merged= --points-at --points-at= --format= --color "
+                 "--color= -i --ignore-case --column --no-column", valued="--sort",
+                 operands="text", numeric=True),
+    "remote": _spec("-v --verbose -n", operands="text"),
     "config": _spec("--get --get-all --get-regexp --list -l --global --local --system "
                     "--worktree --show-origin --show-scope --null -z --name-only --type= "
                     "--bool --int --path --includes --no-includes --default=",
                     operands="text"),
-    "stash": _spec(_GIT_SHOW_FLAGS, valued=_GIT_SHOW_VALUED,
-                   operands="text", numeric=True),
 })
 #: Global ``git`` options a read-only command may carry before its
 #: subcommand (``-C`` takes a directory). Not ``-c`` / ``--config-env`` /
@@ -366,15 +452,28 @@ GIT_GLOBAL = frozenset({"--no-pager", "-P", "--no-optional-locks", "--literal-pa
                          "--icase-pathspecs", "--no-advice", "--bare"})
 
 
+#: Flags that make ``git branch`` and ``git tag`` list; each takes the next
+#: word, if there is one, for the commit it compares with.
+_GIT_LISTS_BY = frozenset({"--merged", "--no-merged", "--contains", "--no-contains",
+                           "--points-at"})
+
+
 def git_operands_ok(sub: str, flags: list[tuple[str, str | None]],
                     operands: list[Word]) -> bool:
     names = {f for f, _v in flags}
     words = [w.text for w in operands]
-    if sub in ("branch", "tag"):
-        # An operand without ``--list`` creates a branch or a tag.
-        return not words or bool(names & {"-l", "--list"})
+    if sub in ("branch", "tag", "for-each-ref") and any(
+            name == "--format" and "signature" in (value or "") for name, value in flags):
+        return False  # git runs the configured ``gpg`` program for it
+    if sub in ("branch", "tag") and not names & {"-l", "--list"}:
+        # Any other operand creates a branch or a tag.
+        return len(words) <= sum(f in _GIT_LISTS_BY and v is None for f, v in flags)
+    if sub == "worktree":
+        return words == ["list"]
     if sub == "remote":
-        return not words or (words[0] == "get-url" and len(words) <= 2)
+        # ``show`` asks the remote unless told not to.
+        return not words or (words[0] == "get-url" and len(words) <= 2) or (
+            words[0] == "show" and "-n" in names and len(words) == 2)
     if sub == "config":
         return bool(names & {"--get", "--get-all", "--get-regexp", "--list", "-l"})
     if sub == "stash":
@@ -382,6 +481,19 @@ def git_operands_ok(sub: str, flags: list[tuple[str, str | None]],
     if sub == "reflog":
         return not words or words[0] not in ("expire", "delete", "drop")
     return True
+
+
+#: The read-only ``docker`` subcommands. No flag comes before one: ``-H``,
+#: ``--context`` and ``--config`` choose another daemon.
+DOCKER_SUBS: dict[str, Spec] = {
+    "ps": _spec("-a -q -l -s --all --quiet --latest --size --no-trunc",
+                valued="-f -n --filter --last --format", operands="none"),
+    "images": _spec("-a -q --all --quiet --digests --no-trunc --tree",
+                    valued="-f --filter --format", operands="text"),
+    "logs": _spec("-f -t --follow --timestamps --details", valued="-n --tail --since --until",
+                  operands="text"),
+    "inspect": _spec("-s --size", valued="-f --format --type", operands="text"),
+}
 
 
 # ---------------------------------------------------------------- parsing flags
@@ -459,6 +571,9 @@ def parse_flags(spec: Spec, words: Sequence[Word]
         j = 1
         while j < len(a):
             flag = f"-{a[j]}"
+            if flag in spec.attached:
+                flags.append((flag, a[j + 1:] or None))
+                break
             if flag in spec.valued:
                 value = a[j + 1:]
                 if not value:
@@ -477,15 +592,19 @@ def parse_flags(spec: Spec, words: Sequence[Word]
     return flags, operands
 
 
-# ---------------------------------------------------------------- xargs and find
+# ---------------------------------------------------------------- xargs, timeout and find
 
 #: Programs ``xargs`` may run in a read-only command: whatever words its
 #: input adds, they cannot write a file or run a program.
 XARGS_TARGETS = frozenset({"wc", "cat", "head", "tail", "grep", "egrep", "fgrep", "ls",
-                           "file", "stat", "du", "md5sum", "sha1sum", "sha256sum"})
+                           "file", "stat", "du", "md5sum", "sha1sum", "sha256sum", "echo",
+                           "printf"})
 XARGS_FLAGS = frozenset({"-0", "-r", "-t", "--null", "--no-run-if-empty", "--verbose"})
 XARGS_VALUED = frozenset({"-n", "-L", "-d", "-s", "-P"})
 XARGS_LONG = ("--max-args=", "--max-lines=", "--delimiter=", "--max-chars=", "--max-procs=")
+
+#: ``timeout``'s first operand; the words after it are the command it runs.
+TIMEOUT_DURATION = re.compile(r"\d+(?:\.\d+)?[smhd]?")
 
 #: ``find`` primaries that only test or print; those taking a value, and
 #: of those the ones whose value is a path. Anything else (``-exec``,
@@ -495,5 +614,8 @@ FIND_FLAGS = frozenset("""-print -print0 -prune -o -a -or -and -not ! ( ) , -emp
     -noleaf -ignore_readdir_race -daystart""".split())
 FIND_VALUED = frozenset("""-name -iname -path -ipath -wholename -iwholename -regex -iregex
     -type -xtype -maxdepth -mindepth -size -mtime -mmin -atime -amin -ctime -cmin -user -group
-    -uid -gid -perm -links -inum -regextype -printf -used -lname -ilname""".split())
+    -uid -gid -perm -links -inum -regextype -printf -used -lname -ilname -fstype""".split())
 FIND_PATH_VALUED = frozenset({"-newer", "-anewer", "-cnewer", "-samefile"})
+#: ``-newerXY``: ``Y`` is ``t`` for a time, else a time of the file named.
+FIND_NEWER_TIME = re.compile(r"-newer[aBcm]t")
+FIND_NEWER_FILE = re.compile(r"-newer[aBcm][aBcm]")

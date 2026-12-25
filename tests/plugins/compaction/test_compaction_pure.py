@@ -386,6 +386,23 @@ def test_the_fallback_summarize_request() -> None:
     assert result.content == [Text(text=summary.IMAGE_PLACEHOLDER)]
 
 
+def test_the_fallback_call_has_more_room_when_the_first_ran_out() -> None:
+    """Twice the cap; no more than a model the catalog knows can write."""
+    from noeta.core.models import find_spec
+
+    def cap(model: str, max_tokens: int | None) -> int | None:
+        return summary.fallback_request(ModelRequest(model=model, max_tokens=max_tokens),
+                                        ran_out=True).max_tokens
+
+    known = find_spec("claude-opus-5-5")
+    assert known is not None
+    ceiling = known.max_output_tokens
+    assert cap("some-gateway-model", 16_384) == 32_768
+    assert cap("claude-opus-5-5", 16_384) == 32_768
+    assert cap("claude-opus-5-5", ceiling - 1) == cap("claude-opus-5-5", ceiling) == ceiling
+    assert cap("some-gateway-model", None) is None
+
+
 def test_the_fallback_call_offers_tool_search_and_mcp_tools_when_searching() -> None:
     """Claude Code's fallback offers ToolSearch and every MCP tool besides
     Read when tool search is on, and only Read otherwise."""

@@ -82,10 +82,10 @@ async def test_leaving_the_sandbox_is_asked(store: SqliteStore, tmp_path: Path) 
 async def test_excluded_and_broken_sandboxes_fall_back_to_the_rules(
         store: SqliteStore, tmp_path: Path) -> None:
     bash, _ = await run(store, tmp_path, Permissions(mode="default"),
-                        [{"command": "docker ps"}], excluded_commands=("docker *",))
+                        [{"command": "docker build ."}], excluded_commands=("docker *",))
     assert bash.runs == []
     bash, _ = await run(store, tmp_path, Permissions(mode="default", allow=["Bash(docker *)"]),
-                        [{"command": "docker ps", "dangerouslyDisableSandbox": True}],
+                        [{"command": "docker build .", "dangerouslyDisableSandbox": True}],
                         excluded_commands=("docker *",))
     assert len(bash.runs) == 1
 

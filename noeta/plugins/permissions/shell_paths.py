@@ -350,6 +350,31 @@ def _man(args: Args) -> list[Word]:
         local or "/" in a.text or a.text.startswith(("~", ".")))]
 
 
+_FD_VALUED = frozenset({"-e", "--extension", "-t", "--type", "-d", "--max-depth", "--min-depth",
+                        "--exact-depth", "-E", "--exclude", "-S", "--size", "--changed-within",
+                        "--changed-before", "-o", "--owner", "-c", "--color", "-j", "--threads",
+                        "--max-results"})
+
+
+def _fd(args: Args) -> list[Word]:
+    """The directories ``fd`` lists: the operands after the pattern, else
+    the current one."""
+    out: list[Word] = []
+    operands: list[Word] = []
+    i = 0
+    while i < len(args):
+        name, eq, value = args[i].text.partition("=")
+        if name in ("--base-directory", "--search-path"):
+            i += not eq
+            out += [Word(value)] if eq else args[i:i + 1]
+        elif name in _FD_VALUED and not eq:
+            i += 1
+        elif not name.startswith("-"):
+            operands.append(args[i])
+        i += 1
+    return [*out, *operands[1:]] or [Word(".")]
+
+
 def _tr(args: Args) -> list[Word]:
     delete = any(a.text in ("-d", "--delete") or (a.text.startswith("-") and "d" in a.text)
                  for a in args)
@@ -369,7 +394,8 @@ def _ls(args: Args) -> list[Word]:
 #: how. Its programs with a per-flag table (``cut``, ``paste``, ``column``,
 #: ``tac``, ``fold``, ``expand``, ``unexpand``, ``fmt``, ``comm``, ``cmp``,
 #: ``pr``, ``numfmt``) are read as plain operands here: a flag's value may
-#: count as a path too (``parity/deviations.md``).
+#: count as a path too (``parity/deviations.md``). ``fd`` is noeta's own, held
+#: to them as ``find`` is.
 READERS: dict[str, Callable[[Args], list[Word]]] = {
     **{p: _positional for p in (
         "cat", "head", "tail", "sort", "uniq", "wc", "file", "stat", "diff", "strings",
@@ -379,7 +405,7 @@ READERS: dict[str, Callable[[Args], list[Word]]] = {
     "cd": _cd, "ls": _ls, "find": _find, "awk": _awk, "gawk": _awk, "mawk": _awk,
     "nawk": _awk, "grep": _grep, "egrep": _grep, "fgrep": _grep,
     "rg": lambda a: _pattern_first(_RG_VALUED, _SEARCH_FILES, (".",))(a),
-    "sed": _sed, "jq": _jq, "git": _git, "man": _man, "tr": _tr,
+    "sed": _sed, "jq": _jq, "git": _git, "man": _man, "tr": _tr, "fd": _fd, "fdfind": _fd,
 }
 
 #: Programs whose operands are held to ``Edit`` deny rules: Claude Code's,

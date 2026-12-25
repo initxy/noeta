@@ -146,9 +146,9 @@ A result longer than 30,000 characters is saved to a file and the model gets a p
 | `dangerouslyDisableSandbox` | boolean | ask to run outside the sandbox |
 
 Permission: a command whose every part is read-only (`ls`, `cat`, `git log`, `rg`, …) and reads
-only inside the working directories is allowed; in `acceptEdits` file commands (`touch`, `mkdir`,
+only inside the working directories (or noeta's plan file, memory or a saved output) is allowed; in `acceptEdits` file commands (`touch`, `mkdir`,
 `mv`, …) inside them are too; any other asks, offering a rule for its parts. In `auto` the
-classifier answers. A command naming `.noeta` asks in every mode but `bypassPermissions`; one
+classifier answers. A command naming `.noeta` that does more than read asks in every mode but `bypassPermissions`; one
 writing a protected path asks in every mode, `bypassPermissions` included; one leaving the
 sandbox asks whatever the allow rules say (in `auto` the classifier answers; `bypassPermissions` lets it run). With the sandbox on
 and `autoAllowBashIfSandboxed` (the default), a command that runs inside the sandbox is allowed
